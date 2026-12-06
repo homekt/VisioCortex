@@ -33,7 +33,7 @@ test('reports failed history reads and lets users recover', async ({ page }) => 
     const transaction = IDBDatabase.prototype.transaction;
     let hasFailed = false;
     IDBDatabase.prototype.transaction = function (...args: Parameters<IDBDatabase['transaction']>) {
-      const names = typeof args[0] === 'string' ? [args[0]] : args[0];
+      const names = typeof args[0] === 'string' ? [args[0]] : Array.from(args[0]);
       if (this.name === 'CognitiveTrainerDB' && names.includes('sessions') &&
           (args[1] === 'readonly' || args[1] === undefined) && !hasFailed) {
         hasFailed = true;

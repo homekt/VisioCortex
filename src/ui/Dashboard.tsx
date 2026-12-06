@@ -225,7 +225,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {t.pilot.chooseModule}
           </a>
           {loadState === 'ready' && sessions.length > 0 && (
-            <a href="#training-progress" className="inline-flex min-h-12 items-center rounded-xl px-3 text-sm font-semibold text-brand-primary underline">
+            <a href="#training-progress" onClick={() => { if (latestSession) onSelectModule(latestSession.moduleId); }} className="inline-flex min-h-12 items-center rounded-xl px-3 text-sm font-semibold text-brand-primary underline">
               {t.pilot.reviewProgress}
             </a>
           )}
@@ -287,11 +287,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${pillClass}`}
-                          >
-                            {domainTitle}
-                          </span>
                           <span className="text-[11px] font-medium text-[#74777f] tabular-nums">
                             {modSessions.length > 0
                               ? t.dashboard.sessionsBest(
@@ -328,18 +323,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <section id="training-progress" tabIndex={-1} aria-label={t.pilot.reviewProgress} className="space-y-5 scroll-mt-28">
 
 
-      {backupMessage && (
-        <div
-          role="status"
-          className={`rounded-xl px-4 py-3 text-sm font-medium border ${
-            backupMessage.type === 'ok'
-              ? 'bg-[#c5ebdd]/60 border-[#43655a]/30 text-[#002019]'
-              : 'bg-[#ffdad6] border-[#ba1a1a]/30 text-[#93000a]'
-          }`}
-        >
-          {backupMessage.text}
-        </div>
-      )}
+
 
       {/* Asymmetric Upper Bento Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -672,6 +656,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {t.dashboard.exportCsv}
           </button>
         </div>
+        {backupMessage && (
+          <div
+            role="status"
+            className={`rounded-xl px-4 py-3 text-sm font-medium border ${
+              backupMessage.type === 'ok'
+                ? 'bg-[#c5ebdd]/60 border-[#43655a]/30 text-[#002019]'
+                : 'bg-[#ffdad6] border-[#ba1a1a]/30 text-[#93000a]'
+            }`}
+          >
+            {backupMessage.text}
+          </div>
+        )}
       </details>
     </div>
   );
