@@ -7,6 +7,8 @@
 
 import { expect, test } from '@playwright/test';
 
+test.use({ actionTimeout: 10000 });
+
 test.describe('Multilingual Support (zh-TW / en / ja)', () => {
   test('switches between zh-TW, en, and ja, persists after reload, and checks mobile overflow', async ({
     page,
@@ -60,6 +62,7 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
 
     // 2. Switch to English
     await page.getByTestId('lang-en').click();
+    await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'Personal Cognitive Dashboard' })).toBeVisible();
 
@@ -87,6 +90,7 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
     // 3. Switch to Japanese via settings
     await page.getByTestId('ui-settings').click();
     await page.getByTestId('lang-ja').click();
+    await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page.getByRole('heading', { name: /ストループ検査/ })).toBeVisible();
     await expect(page.getByTestId('module-guide-card')).toContainText(
@@ -113,6 +117,7 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByTestId('ui-settings').click();
     await page.getByTestId('lang-es').click();
+    await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByLabel('Seleccionar texto integrado')).toContainText(
       'Atención y memoria de trabajo en la práctica diaria',

@@ -31,12 +31,11 @@ test('keyboard demo, start, abandon and return preserve the dashboard entry', as
 test('reports failed history reads and lets users recover', async ({ page }) => {
   await page.addInitScript(() => {
     const transaction = IDBDatabase.prototype.transaction;
-    let hasFailed = false;
     IDBDatabase.prototype.transaction = function (...args: Parameters<IDBDatabase['transaction']>) {
       const names = typeof args[0] === 'string' ? [args[0]] : Array.from(args[0]);
       if (this.name === 'CognitiveTrainerDB' && names.includes('sessions') &&
-          (args[1] === 'readonly' || args[1] === undefined) && !hasFailed) {
-        hasFailed = true;
+          (args[1] === 'readonly' || args[1] === undefined) &&
+          names.length === 1 && !document.documentElement.hasAttribute('data-fixture-recovered')) {
         throw new DOMException('Synthetic session read failure', 'UnknownError');
       }
       return transaction.apply(this, args);
@@ -44,6 +43,7 @@ test('reports failed history reads and lets users recover', async ({ page }) => 
   });
   await page.goto('/');
   await expect(page.getByRole('alert')).toContainText('無法讀取本機訓練紀錄');
+  await page.evaluate(() => { document.documentElement.dataset.fixtureRecovered = 'true'; });
   await page.getByRole('button', { name: '重試', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByText('尚無訓練紀錄', { exact: true })).toBeVisible();
