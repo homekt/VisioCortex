@@ -151,6 +151,19 @@ export const Layout: React.FC<LayoutProps> = ({
   const [manualDistractionFree, setManualDistractionFree] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const settingsRef = useRef<HTMLDetailsElement>(null);
+  const settingsTrigger = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      const settings = settingsRef.current;
+      if (settings?.open && event.target instanceof Node && !settings.contains(event.target)) {
+        settings.open = false;
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, []);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => readInitialThemeMode());
   const [fontScale, setFontScale] = useState<UiFontScale>(() => readInitialFontScale());
 
@@ -285,6 +298,7 @@ export const Layout: React.FC<LayoutProps> = ({
   };
 
   const handleSelect = (route: ActiveRoute): void => {
+    if (settingsRef.current) settingsRef.current.open = false;
     setMobileMenuOpen(false);
     onSelectRoute(route);
   };
@@ -398,40 +412,6 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
 
           <div className="pt-3 mt-3 border-t border-[#c4c6cf]/60 space-y-2.5 px-1">
-            <div
-              role="group"
-              aria-label={t.nav.langGroupAria}
-              className="grid grid-cols-3 gap-1 rounded-xl bg-white border border-[#43655a]/45 p-1"
-            >
-              {LOCALE_OPTIONS.map((opt) => {
-                const active = locale === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    data-testid={`lang-sidebar-${opt.id}`}
-                    aria-pressed={active}
-                    onClick={() => setLocale(opt.id)}
-                    className={`min-h-9 px-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                      active
-                        ? 'bg-brand-primary text-white'
-                        : 'text-[#43474e] hover:bg-[#f2f4f7]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              data-testid="btn-about-notice-sidebar"
-              onClick={() => setLegalModalOpen(true)}
-              className="btn-tactile w-full min-h-10 px-3 rounded-xl bg-[#f7f9fc] hover:bg-[#eceef1] border border-[#c4c6cf]/70 text-xs font-semibold text-brand-primary text-left flex items-center justify-between"
-            >
-              <span>{t.nav.aboutNoticeBtn}</span>
-              <span aria-hidden="true" className="text-[11px] text-[#74777f]">i</span>
-            </button>
             <div className="px-1 flex items-center justify-between text-[11px] font-medium text-[#74777f]">
               <span>{t.nav.footerLocalDb}</span>
               <span className="text-[#43655a] font-semibold">{t.nav.footerOffline}</span>
@@ -468,11 +448,24 @@ export const Layout: React.FC<LayoutProps> = ({
               </div>
 
               <div className="flex items-center gap-2 ml-auto flex-wrap justify-end">
+                <details
+                  ref={settingsRef}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Escape' || !e.currentTarget.open) return;
+                    e.stopPropagation();
+                    e.currentTarget.open = false;
+                    settingsTrigger.current?.focus();
+                  }}
+                >
+                  <summary ref={settingsTrigger} data-testid="ui-settings" className="btn-tactile min-h-12 cursor-pointer rounded-xl border border-[#c4c6cf]/80 bg-white px-3.5 py-3 text-sm font-semibold text-[#191c1e]">
+                    {t.pilot.settings}
+                  </summary>
+                  <div className="absolute right-4 top-full z-40 w-[min(23rem,calc(100vw-2rem))] space-y-3 rounded-xl border border-[#c4c6cf]/80 bg-white p-4 shadow-studio-lg">
                 {/* Language Switcher */}
                 <div
                   role="group"
                   aria-label={t.nav.langGroupAria}
-                  className="inline-flex items-center rounded-xl bg-white border border-[#43655a]/45 p-1 gap-0.5 shadow-xs"
+                  className="flex flex-wrap items-center rounded-xl bg-white border border-[#43655a]/45 p-1 gap-1"
                 >
                   <span className="px-1.5 text-[11px] font-semibold text-[#43655a] inline-flex items-center gap-1">
                     <svg
@@ -512,7 +505,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 <div
                   role="group"
                   aria-label={t.nav.fontGroupAria}
-                  className="inline-flex items-center rounded-xl bg-white border border-[#c4c6cf]/80 p-1 gap-0.5"
+                  className="flex flex-wrap items-center rounded-xl bg-white border border-[#c4c6cf]/80 p-1 gap-1"
                 >
                   <span className="px-2 text-[11px] font-semibold text-[#74777f] hidden sm:inline">
                     {t.nav.fontLabel}
@@ -560,6 +553,20 @@ export const Layout: React.FC<LayoutProps> = ({
                   <span>{themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}</span>
                 </button>
 
+                <button
+                  type="button"
+                  data-testid="btn-about-notice"
+                  onClick={() => {
+                    if (settingsRef.current) settingsRef.current.open = false;
+                    setLegalModalOpen(true);
+                  }}
+                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
+                >
+                  {t.nav.aboutNoticeBtn}
+                </button>
+                  </div>
+                </details>
+
                 <span
                   data-testid="offline-badge"
                   data-offline-ready={offlineReady ? 'true' : 'false'}
@@ -577,14 +584,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   {offlineReady ? t.nav.offlineReady : t.nav.offlineSyncing}
                 </span>
 
-                <button
-                  type="button"
-                  data-testid="btn-about-notice"
-                  onClick={() => setLegalModalOpen(true)}
-                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
-                >
-                  {t.nav.aboutNoticeBtn}
-                </button>
+
 
                 <button
                   type="button"
@@ -624,7 +624,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </main>
       </div>
 
-      <LegalNoticeModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+      <LegalNoticeModal open={legalModalOpen} onClose={() => { setLegalModalOpen(false); settingsTrigger.current?.focus(); }} />
     </div>
   );
 };

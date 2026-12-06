@@ -1,0 +1,71 @@
+name: FDDW training entry
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'playwright.config.ts'
+      - '.github/workflows/fddw-entry.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --workers=1 --reporter=list,junit
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ github.event.pull_request.head.sha }}
+          path: test-results/
+
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fe8311d7ce5505be9db255c13d421f2242791086
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: baseline/package-lock.json
+      - working-directory: baseline
+        run: |
+          cp ../candidate/tests/e2e/fddw-capture.spec.ts tests/e2e/
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e -- tests/e2e/fddw-capture.spec.ts --workers=1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-fe8311d7ce5505be9db255c13d421f2242791086
+          path: baseline/test-results/

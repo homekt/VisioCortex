@@ -8,6 +8,21 @@
 import type { Messages } from './types';
 
 export const JA_MESSAGES: Messages = {
+  pilot: {
+    startSchulte: "シュルテ表を開く",
+    chooseModule: "ほかの練習を選ぶ",
+    firstRun: "シュルテ表から始めるか、カテゴリーから練習を選びます。練習を終えると結果が下に表示されます。",
+    manageData: "データ管理",
+    latestSession: "前回のトレーニング",
+    reopen: "もう一度開く",
+    loading: "端末内の練習記録を読み込み中…",
+    loadError: "端末内の練習記録を読み込めませんでした。",
+    retry: "再試行",
+    reviewProgress: "進捗と履歴を見る",
+    empty: "練習記録はまだありません",
+    resetFilter: "すべての記録を表示",
+    settings: "設定",
+  },
   common: {
     brandTitle: '視覚・脳認知トレーニング',
     brandShort: 'VisioCortex v2.2',

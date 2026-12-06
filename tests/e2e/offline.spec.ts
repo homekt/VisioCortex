@@ -177,6 +177,12 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
       .getByTestId('nav-schulte')
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
+    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
+
+      await page.getByTestId('ui-settings').click();
+
+    }
+
     await page.getByTestId('font-scale-xlarge').click();
     await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'xlarge');
     const xlargeNavSize = await page
@@ -185,6 +191,9 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
     expect(xlargeNavSize).toBeGreaterThan(normalNavSize);
 
     // Toggle Dark Mode and verify persistence across reload
+    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
+      await page.getByTestId('ui-settings').click();
+    }
     await page.getByTestId('btn-theme-toggle').click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await page.reload();

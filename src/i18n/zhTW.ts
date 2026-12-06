@@ -8,6 +8,21 @@
 import type { Messages } from './types';
 
 export const ZH_TW_MESSAGES: Messages = {
+  pilot: {
+    startSchulte: "開始舒爾特方格",
+    chooseModule: "選擇其他訓練",
+    firstRun: "從舒爾特方格開始，或依類別選擇練習。完成一輪後，成績會出現在下方。",
+    manageData: "資料管理",
+    latestSession: "最近一次訓練",
+    reopen: "再次開啟",
+    loading: "正在讀取本機訓練紀錄…",
+    loadError: "無法讀取本機訓練紀錄。",
+    retry: "重試",
+    reviewProgress: "查看分析與紀錄",
+    empty: "尚無訓練紀錄",
+    resetFilter: "顯示全部紀錄",
+    settings: "設定",
+  },
   common: {
     brandTitle: '視覺與大腦認知訓練',
     brandShort: '認知訓練 v2.2',

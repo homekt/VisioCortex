@@ -8,6 +8,9 @@ test.describe('Legal Notice & Third-Party Licenses Modal', () => {
     await page.goto('/');
 
     // Open modal in default zh-TW
+    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
+      await page.getByTestId('ui-settings').click();
+    }
     await page.getByTestId('btn-about-notice').click();
     const modal = page.getByTestId('legal-notice-modal');
     await expect(modal).toBeVisible();
@@ -29,14 +32,26 @@ test.describe('Legal Notice & Third-Party Licenses Modal', () => {
     ).toBeVisible({ timeout: 30_000 });
 
     // Switch to English and verify
+    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
+      await page.getByTestId('ui-settings').click();
+    }
     await page.getByTestId('lang-en').click();
+    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
+      await page.getByTestId('ui-settings').click();
+    }
     await page.getByTestId('btn-about-notice').click();
     await expect(modal).toContainText('not a validated clinical assessment');
     await page.getByTestId('btn-close-legal-modal').click();
 
     // Switch to Japanese and verify offline
+    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
+      await page.getByTestId('ui-settings').click();
+    }
     await page.getByTestId('lang-ja').click();
     await context.setOffline(true);
+    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
+      await page.getByTestId('ui-settings').click();
+    }
     await page.getByTestId('btn-about-notice').click();
     await expect(modal).toContainText('臨床的に検証された検査や診断機器ではありません');
     await page.getByTestId('btn-close-legal-modal').click();

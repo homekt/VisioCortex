@@ -5,8 +5,8 @@
  * 程式用途：組合主框架、延遲載入九大認知訓練模組並傳遞返回主畫面導覽控制
  */
 
-import React, { Suspense, lazy, useCallback, useState } from 'react';
-import type { SessionPhase } from './core/types';
+import React, { Suspense, lazy, useCallback, useRef, useState } from 'react';
+import type { ModuleId, SessionPhase } from './core/types';
 import { I18nProvider, useI18n } from './i18n/context';
 import { Dashboard } from './ui/Dashboard';
 import { Layout, type ActiveRoute } from './ui/Layout';
@@ -45,9 +45,32 @@ const AppShell: React.FC = () => {
   const [sessionPhase, setSessionPhase] = useState<SessionPhase>('IDLE');
   const [refreshSignal, setRefreshSignal] = useState(0);
 
+  const dashboardReturn = useRef<{ id: string; scrollY: number } | null>(null);
+  const [trendModule, setTrendModule] = useState<ModuleId>('schulte');
+  const [historyFilter, setHistoryFilter] = useState<'all' | ModuleId>('all');
+
   const handleSelectRoute = useCallback((next: ActiveRoute) => {
+    if (route === 'dashboard' && next !== 'dashboard') {
+      dashboardReturn.current = { id: 'dashboard-title', scrollY: 0 };
+    }
     setSessionPhase('IDLE');
     setRoute(next);
+  }, [route]);
+
+  const launchFromDashboard = useCallback((next: ModuleId, triggerId: string) => {
+    dashboardReturn.current = { id: triggerId, scrollY: window.scrollY };
+    setSessionPhase('IDLE');
+    setRoute(next);
+  }, []);
+
+  const restoreDashboard = useCallback(() => {
+    const target = dashboardReturn.current;
+    if (!target) return;
+    const trigger = document.getElementById(target.id);
+    (trigger ?? document.getElementById('dashboard-title'))?.focus({ preventScroll: true });
+    if (trigger) window.scrollTo(0, target.scrollY);
+    else window.scrollTo(0, 0);
+    dashboardReturn.current = null;
   }, []);
 
   const handleReturnHome = useCallback(() => {
@@ -63,11 +86,19 @@ const AppShell: React.FC = () => {
     <Layout activeRoute={route} onSelectRoute={handleSelectRoute} sessionPhase={sessionPhase}>
       <Suspense
         fallback={
-          <div className="p-10 text-center text-sm text-[#74777f]">{t.common.loadingModule}</div>
+          <div role="status" className="p-10 text-center text-sm text-[#43474e]">{t.common.loadingModule}</div>
         }
       >
         {route === 'dashboard' && (
-          <Dashboard refreshSignal={refreshSignal} onLaunchModule={handleSelectRoute} />
+          <Dashboard
+            refreshSignal={refreshSignal}
+            onLaunchModule={launchFromDashboard}
+            restoreFocus={restoreDashboard}
+            selectedModule={trendModule}
+            onSelectModule={setTrendModule}
+            historyFilter={historyFilter}
+            onFilterHistory={setHistoryFilter}
+          />
         )}
         {route === 'schulte' && (
           <SchulteView
