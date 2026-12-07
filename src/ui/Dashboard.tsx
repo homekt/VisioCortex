@@ -17,6 +17,7 @@ import { computeTmtSwitchingCost } from '../modules/tmt/engine';
 import { exportBackupJson, exportSessionsCsv, importBackupJson } from '../storage/backup';
 import { db } from '../storage/db';
 import { MODULE_NAV_ITEMS } from './Layout';
+import { TrainingModuleIcon } from './TrainingModuleIcon';
 
 export interface DashboardProps {
   readonly refreshSignal: number;
@@ -207,7 +208,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
       <section aria-labelledby="training-entry-title" className="rounded-2xl border border-[#c4c6cf]/60 bg-white p-4 sm:p-6 space-y-4">
         <h2 id="training-entry-title" className="text-lg font-bold text-brand-primary">
-          {t.dashboard.studioTitle}
+          {t.common.startTraining}
         </h2>
         <p className="text-sm text-[#43474e]">
           {loadState === 'ready' && sessions.length === 0 ? t.pilot.firstRun : t.dashboard.studioSubtitle}
@@ -274,30 +275,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
           const items = MODULE_NAV_ITEMS.filter((m) => m.category === cat);
           return (
             <div key={cat} className="space-y-2.5">
-              <div className="text-xs font-bold text-[#43474e] tracking-wide">{domainTitle}</div>
+              <h3 className="text-sm font-semibold text-[#43474e]">{domainTitle}</h3>
               <div className="training-module-grid">
                 {items.map((item) => {
                   const modSessions = sessions.filter((s) => s.moduleId === item.id);
                   const pb = computePersonalBest(item.id, modSessions);
                   const localized = t.nav.modules[item.id];
                   return (
-                    <div
+                    <article
                       key={item.id}
+                      data-training-card={item.id}
                       className="bg-white rounded-2xl border border-[#c4c6cf]/60 p-4 shadow-studio flex flex-col justify-between gap-4 hover:border-brand-primary transition-colors"
                     >
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-medium text-[#74777f] tabular-nums">
-                            {modSessions.length > 0
-                              ? t.dashboard.sessionsBest(
-                                  modSessions.length,
-                                  pb ? formatSessionMetric(pb, locale) : 'N/A',
-                                )
-                              : t.dashboard.noRecordYet}
-                          </span>
+                        <div className="flex items-center gap-3">
+                          <TrainingModuleIcon moduleId={item.id} />
+                          <h4 className="min-w-0 break-words text-base font-bold text-brand-primary">{localized.label}</h4>
                         </div>
-                        <h3 className="text-base font-bold text-brand-primary">{localized.label}</h3>
-                        <p className="text-xs text-[#43474e] leading-relaxed">{localized.description}</p>
+                        <p className="text-sm text-[#43474e] leading-relaxed">{localized.description}</p>
+                        <span className="training-card-record tabular-nums">
+                          {modSessions.length > 0
+                            ? t.dashboard.sessionsBest(
+                                modSessions.length,
+                                pb ? formatSessionMetric(pb, locale) : 'N/A',
+                              )
+                            : t.dashboard.noRecordYet}
+                        </span>
                       </div>
                       <button
                         type="button"
@@ -309,7 +312,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <span>{t.dashboard.launchCardBtn}</span>
                         <span aria-hidden="true">→</span>
                       </button>
-                    </div>
+                    </article>
                   );
                 })}
               </div>

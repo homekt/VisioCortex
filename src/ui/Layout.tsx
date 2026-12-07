@@ -428,8 +428,8 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {!hideChrome && (
-          <header data-app-chrome data-testid="app-top-menu" className="lg:sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-3 sm:px-5 py-2">
-            <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <header data-app-chrome data-testid="app-top-menu" className="lg:sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-[clamp(0.75rem,2.2vw,2rem)] py-2">
+            <div className="app-toolbar max-w-[100rem] mx-auto">
               <div className="flex items-center gap-2 lg:hidden">
                 <button
                   type="button"
@@ -444,47 +444,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 </span>
               </div>
 
-              <div className="flex min-w-0 items-center gap-x-2 gap-y-1 flex-wrap lg:ml-auto lg:justify-end">
-                <button
-                  type="button"
-                  data-testid="btn-about-notice"
-                  ref={legalNoticeTrigger}
-                  onClick={() => setLegalModalOpen(true)}
-                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
-                >
-                  {t.nav.aboutNoticeBtn}
-                </button>
-
-
-                <span
-                  data-testid="offline-badge"
-                  data-offline-ready={offlineReady ? 'true' : 'false'}
-                  className={
-                    offlineReady
-                      ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#c5ebdd] text-[#002019]'
-                      : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#ffdcbd] text-[#2c1600]'
-                  }
-                >
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      offlineReady ? 'bg-[#43655a]' : 'bg-[#d59754]'
-                    }`}
-                  />
-                  {offlineReady ? t.nav.offlineReady : t.nav.offlineSyncing}
-                </span>
-
-
-
-                <button
-                  type="button"
-                  onClick={() => setManualDistractionFree(true)}
-                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
-                >
-                  {t.nav.focusMode}
-                </button>
-              </div>
-            </div>
-            <div data-testid="ui-preferences" className="preference-bar max-w-6xl mx-auto">
+              <div data-testid="ui-preferences" className="preference-bar">
                 {/* Language Switcher */}
                 <div
                   role="group"
@@ -512,7 +472,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     );
                   })}
                 </div>
-
+  
                 {/* Font Size Selector for Menus & Explanations */}
                 <div
                   role="group"
@@ -542,7 +502,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     );
                   })}
                 </div>
-
+  
                 {/* Dark Mode Toggle */}
                 <button
                   type="button"
@@ -565,6 +525,43 @@ export const Layout: React.FC<LayoutProps> = ({
                   </svg>
                   <span>{themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}</span>
                 </button>
+              </div>
+              <div data-testid="toolbar-utilities" className="toolbar-utilities">
+                <button
+                  type="button"
+                  data-testid="btn-about-notice"
+                  ref={legalNoticeTrigger}
+                  onClick={() => setLegalModalOpen(true)}
+                  className="btn-tactile min-h-10 px-3 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
+                >
+                  {t.nav.aboutNoticeBtn}
+                </button>
+
+                <span
+                  data-testid="offline-badge"
+                  data-offline-ready={offlineReady ? 'true' : 'false'}
+                  className={
+                    offlineReady
+                      ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#c5ebdd] text-[#002019]'
+                      : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#ffdcbd] text-[#2c1600]'
+                  }
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      offlineReady ? 'bg-[#43655a]' : 'bg-[#d59754]'
+                    }`}
+                  />
+                  {offlineReady ? t.nav.offlineReady : t.nav.offlineSyncing}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setManualDistractionFree(true)}
+                  className="btn-tactile min-h-10 px-3 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
+                >
+                  {t.nav.focusMode}
+                </button>
+              </div>
             </div>
           </header>
         )}

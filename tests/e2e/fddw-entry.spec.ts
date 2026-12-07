@@ -136,3 +136,37 @@ test('centers the full demo stage on resize and restores the menu after completi
   await expect(menu).toBeVisible();
   await expect(page.getByTestId('btn-auto-demo')).toBeFocused();
 });
+
+
+test('the wide toolbar shares one row and nine module cards have meaningful glyphs', async ({ page }) => {
+  await page.setViewportSize({ width: 1495, height: 920 });
+  await page.goto('/');
+  const preferences = page.getByTestId('ui-preferences');
+  const utilities = page.getByTestId('toolbar-utilities');
+  await expect(preferences).toBeVisible();
+  const left = await preferences.boundingBox();
+  const right = await utilities.boundingBox();
+  expect(left).not.toBeNull();
+  expect(right).not.toBeNull();
+  expect(Math.abs(left!.y - right!.y)).toBeLessThanOrEqual(2);
+  expect(left!.x + left!.width).toBeLessThan(right!.x);
+
+  const catalog = page.locator('#training-modules');
+  const icons = catalog.locator('[data-module-icon]');
+  await expect(icons).toHaveCount(9);
+  await expect(catalog.getByRole('heading', { level: 4 })).toHaveCount(9);
+  expect(await icons.evaluateAll((items) => new Set(
+    items.map((item) => item.querySelector('svg')?.innerHTML),
+  ).size)).toBe(9);
+
+  await page.getByTestId('btn-theme-toggle').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByTestId('font-scale-xlarge').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(preferences).toBeVisible();
+  await expect(utilities).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect(catalog.locator('[data-module-icon="schulte"]')).toBeVisible();
+  await catalog.locator('#launch-schulte').click();
+  await expect(page.getByTestId('schulte-start')).toBeVisible();
+});

@@ -433,7 +433,44 @@ html.dark [data-training-focus]:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem 0.75rem;
-  padding-block-start: 0.25rem;
+}
+
+.app-toolbar,
+.toolbar-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .app-toolbar {
+    justify-content: space-between;
+  }
+}
+
+.training-module-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.625rem;
+  background: var(--surface-recess);
+  color: var(--color-primary);
+}
+
+.training-module-icon svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.training-card-record {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
 }
 
 .preference-group {
