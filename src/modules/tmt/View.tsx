@@ -13,7 +13,7 @@ import { SessionStateMachine } from '../../core/stateMachine';
 import type { InputDevice, SessionPhase, SessionRecord, TrialRecord } from '../../core/types';
 import { useI18n } from '../../i18n/context';
 import { db } from '../../storage/db';
-import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { AutoDemoBanner, AutoDemoStage } from '../../ui/AutoDemoBanner';
 import { ModuleInfoAndHistory } from '../../ui/ModuleInfoAndHistory';
 import { PauseOverlay } from '../../ui/PauseOverlay';
 import { SessionControlBar } from '../../ui/SessionControlBar';
@@ -320,7 +320,7 @@ export const TmtView: React.FC<TmtViewProps> = ({
   };
 
   return (
-    <section aria-label={mt.sectionAria} className="max-w-5xl mx-auto space-y-5">
+    <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} aria-label={mt.sectionAria} className="max-w-5xl mx-auto space-y-5">
       <SessionControlBar
         moduleTitle={mt.controlTitle}
         variantBadge={variant.toUpperCase()}
@@ -373,7 +373,7 @@ export const TmtView: React.FC<TmtViewProps> = ({
         onStop={stopDemo}
       />
 
-      <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-4">
+      <AutoDemoStage playing={demoState === 'playing'} className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-4">
         <PauseOverlay
           visible={phase === 'PAUSED'}
           moduleTitle={mt.controlTitle}
@@ -510,7 +510,7 @@ export const TmtView: React.FC<TmtViewProps> = ({
             ]}
           />
         )}
-      </div>
+      </AutoDemoStage>
 
       <ModuleInfoAndHistory
         moduleId="tmt"

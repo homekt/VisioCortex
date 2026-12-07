@@ -5,7 +5,7 @@
  * 程式用途：實作左側精準導覽欄、深色模式與字型大小切換控制、離線就緒徽章及 SW 安全更新
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import { LETTER_SET } from '../core/audio';
 import {
@@ -150,7 +150,20 @@ export const Layout: React.FC<LayoutProps> = ({
   const [pendingUpdate, setPendingUpdate] = useState(false);
   const [manualDistractionFree, setManualDistractionFree] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 64rem)');
+    const closeDrawer = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false);
+    };
+    wide.addEventListener('change', closeDrawer);
+    return () => wide.removeEventListener('change', closeDrawer);
+  }, []);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const legalNoticeTrigger = useRef<HTMLButtonElement>(null);
+  const closeLegalNotice = useCallback(() => {
+    setLegalModalOpen(false);
+    legalNoticeTrigger.current?.focus();
+  }, []);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => readInitialThemeMode());
   const [fontScale, setFontScale] = useState<UiFontScale>(() => readInitialFontScale());
 
@@ -327,16 +340,17 @@ export const Layout: React.FC<LayoutProps> = ({
   );
 
   return (
-    <div className="min-h-screen flex bg-studio-canvas text-[#191c1e]">
+    <div data-app-shell className="min-h-dvh flex bg-studio-canvas text-[#191c1e]">
       {/* Left Precision Navigation Rail (Desktop) + Mobile Drawer */}
       {!hideChrome && (
         <aside
           id="side-nav-rail"
+          data-app-chrome
           className={`${
             mobileMenuOpen
-              ? 'fixed inset-y-0 left-0 z-50 flex w-72 shadow-studio-lg'
+              ? 'fixed inset-y-0 left-0 z-50 flex w-[min(18rem,100vw)] shadow-studio-lg'
               : 'hidden'
-          } lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-64 shrink-0 flex-col justify-between border-r border-[#c4c6cf]/60 bg-studio-low px-3 py-5`}
+          } lg:flex lg:sticky lg:top-0 lg:h-dvh lg:w-[clamp(12rem,18vw,17rem)] shrink-0 flex-col justify-between border-r border-[#c4c6cf]/60 bg-studio-low px-3 py-5`}
         >
           <div className="flex flex-col gap-3 overflow-y-auto pr-1">
             <div className="flex items-center justify-between gap-2 px-2 pb-2">
@@ -398,40 +412,6 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
 
           <div className="pt-3 mt-3 border-t border-[#c4c6cf]/60 space-y-2.5 px-1">
-            <div
-              role="group"
-              aria-label={t.nav.langGroupAria}
-              className="grid grid-cols-3 gap-1 rounded-xl bg-white border border-[#43655a]/45 p-1"
-            >
-              {LOCALE_OPTIONS.map((opt) => {
-                const active = locale === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    data-testid={`lang-sidebar-${opt.id}`}
-                    aria-pressed={active}
-                    onClick={() => setLocale(opt.id)}
-                    className={`min-h-9 px-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                      active
-                        ? 'bg-brand-primary text-white'
-                        : 'text-[#43474e] hover:bg-[#f2f4f7]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              data-testid="btn-about-notice-sidebar"
-              onClick={() => setLegalModalOpen(true)}
-              className="btn-tactile w-full min-h-10 px-3 rounded-xl bg-[#f7f9fc] hover:bg-[#eceef1] border border-[#c4c6cf]/70 text-xs font-semibold text-brand-primary text-left flex items-center justify-between"
-            >
-              <span>{t.nav.aboutNoticeBtn}</span>
-              <span aria-hidden="true" className="text-[11px] text-[#74777f]">i</span>
-            </button>
             <div className="px-1 flex items-center justify-between text-[11px] font-medium text-[#74777f]">
               <span>{t.nav.footerLocalDb}</span>
               <span className="text-[#43655a] font-semibold">{t.nav.footerOffline}</span>
@@ -443,6 +423,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {mobileMenuOpen && !hideChrome && (
         <div
           aria-hidden="true"
+          data-app-chrome
           onClick={() => setMobileMenuOpen(false)}
           className="fixed inset-0 z-40 bg-slate-900/30 lg:hidden"
         />
@@ -451,9 +432,9 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {!hideChrome && (
-          <header className="sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-4 sm:px-6 py-2.5">
-            <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+          <header data-app-chrome data-testid="app-top-menu" className="lg:sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-[clamp(0.75rem,2.2vw,2rem)] py-2">
+            <div className="app-toolbar max-w-[100rem] mx-auto">
+              <div className="flex items-center gap-2 lg:hidden">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
@@ -467,26 +448,14 @@ export const Layout: React.FC<LayoutProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 ml-auto flex-wrap justify-end">
+              <div data-testid="ui-preferences" className="preference-bar">
                 {/* Language Switcher */}
                 <div
                   role="group"
                   aria-label={t.nav.langGroupAria}
-                  className="inline-flex items-center rounded-xl bg-white border border-[#43655a]/45 p-1 gap-0.5 shadow-xs"
+                  className="preference-group"
                 >
-                  <span className="px-1.5 text-[11px] font-semibold text-[#43655a] inline-flex items-center gap-1">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      className="w-3.5 h-3.5 shrink-0"
-                    >
-                      <circle cx={10} cy={10} r={7.5} stroke="currentColor" strokeWidth={1.6} />
-                      <ellipse cx={10} cy={10} rx={3.5} ry={7.5} stroke="currentColor" strokeWidth={1.4} />
-                      <line x1={2.5} y1={10} x2={17.5} y2={10} stroke="currentColor" strokeWidth={1.4} />
-                    </svg>
-                    <span className="hidden sm:inline">{t.nav.langLabel}</span>
-                  </span>
+                  <span className="text-xs font-semibold text-[#43474e]">{t.nav.langLabel}</span>
                   {LOCALE_OPTIONS.map((opt) => {
                     const active = locale === opt.id;
                     return (
@@ -496,7 +465,7 @@ export const Layout: React.FC<LayoutProps> = ({
                         data-testid={`lang-${opt.id}`}
                         aria-pressed={active}
                         onClick={() => setLocale(opt.id)}
-                        className={`min-h-10 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`min-h-10 px-2 sm:px-2.5 rounded-lg text-xs font-semibold transition-colors ${
                           active
                             ? 'bg-brand-primary text-white'
                             : 'text-[#43474e] hover:bg-[#f2f4f7]'
@@ -507,14 +476,14 @@ export const Layout: React.FC<LayoutProps> = ({
                     );
                   })}
                 </div>
-
+  
                 {/* Font Size Selector for Menus & Explanations */}
                 <div
                   role="group"
                   aria-label={t.nav.fontGroupAria}
-                  className="inline-flex items-center rounded-xl bg-white border border-[#c4c6cf]/80 p-1 gap-0.5"
+                  className="preference-group"
                 >
-                  <span className="px-2 text-[11px] font-semibold text-[#74777f] hidden sm:inline">
+                  <span className="text-xs font-semibold text-[#43474e]">
                     {t.nav.fontLabel}
                   </span>
                   {FONT_SCALE_OPTIONS.map((opt) => {
@@ -526,7 +495,7 @@ export const Layout: React.FC<LayoutProps> = ({
                         data-testid={`font-scale-${opt.id}`}
                         aria-pressed={active}
                         onClick={() => handleChangeFontScale(opt.id)}
-                        className={`min-h-10 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`min-h-10 px-2 sm:px-2.5 rounded-lg text-xs font-semibold transition-colors ${
                           active
                             ? 'bg-brand-primary text-white'
                             : 'text-[#43474e] hover:bg-[#f2f4f7]'
@@ -537,14 +506,15 @@ export const Layout: React.FC<LayoutProps> = ({
                     );
                   })}
                 </div>
-
+  
                 {/* Dark Mode Toggle */}
                 <button
                   type="button"
                   data-testid="btn-theme-toggle"
+                  aria-label={themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}
                   aria-pressed={themeMode === 'dark'}
                   onClick={handleToggleTheme}
-                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e] inline-flex items-center gap-1.5"
+                  className="btn-tactile min-h-10 px-3 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e] inline-flex items-center gap-1.5"
                 >
                   <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 shrink-0">
                     {themeMode === 'dark' ? (
@@ -558,6 +528,17 @@ export const Layout: React.FC<LayoutProps> = ({
                     )}
                   </svg>
                   <span>{themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}</span>
+                </button>
+              </div>
+              <div data-testid="toolbar-utilities" className="toolbar-utilities">
+                <button
+                  type="button"
+                  data-testid="btn-about-notice"
+                  ref={legalNoticeTrigger}
+                  onClick={() => setLegalModalOpen(true)}
+                  className="btn-tactile min-h-10 px-3 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
+                >
+                  {t.nav.aboutNoticeBtn}
                 </button>
 
                 <span
@@ -579,17 +560,8 @@ export const Layout: React.FC<LayoutProps> = ({
 
                 <button
                   type="button"
-                  data-testid="btn-about-notice"
-                  onClick={() => setLegalModalOpen(true)}
-                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
-                >
-                  {t.nav.aboutNoticeBtn}
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => setManualDistractionFree(true)}
-                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
+                  className="btn-tactile min-h-10 px-3 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
                 >
                   {t.nav.focusMode}
                 </button>
@@ -599,7 +571,7 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
 
         {hideChrome && !isRunningDistractionFree && (
-          <div className="fixed top-3 right-3 z-40">
+          <div data-app-chrome className="fixed top-3 right-3 z-40">
             <button
               type="button"
               onClick={() => setManualDistractionFree(false)}
@@ -619,12 +591,12 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         )}
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
-          <div className="max-w-6xl mx-auto">{children}</div>
+        <main className="flex-1 min-w-0 p-[clamp(0.75rem,2.2vw,2rem)]">
+          <div className="max-w-[100rem] mx-auto">{children}</div>
         </main>
       </div>
 
-      <LegalNoticeModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+      <LegalNoticeModal open={legalModalOpen} onClose={closeLegalNotice} />
     </div>
   );
 };

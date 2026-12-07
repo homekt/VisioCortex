@@ -7,14 +7,14 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FrameClock } from '../../core/clock';
-import { DemoScheduler } from '../../core/demoRunner';
+import { DEMO_TIME_SCALE, DemoScheduler } from '../../core/demoRunner';
 import { classifyPointerEvent, computeInputProfile, InputTracker } from '../../core/input';
 import { SessionStateMachine } from '../../core/stateMachine';
 import type { SessionPhase, SessionRecord, TrialRecord } from '../../core/types';
 import { useI18n } from '../../i18n/context';
 import { MESSAGES_BY_LOCALE } from '../../i18n/context';
 import { db } from '../../storage/db';
-import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { AutoDemoBanner, AutoDemoStage } from '../../ui/AutoDemoBanner';
 import { ModuleInfoAndHistory } from '../../ui/ModuleInfoAndHistory';
 import { PauseOverlay } from '../../ui/PauseOverlay';
 import { SessionControlBar } from '../../ui/SessionControlBar';
@@ -268,7 +268,7 @@ export const RsvpView: React.FC<RsvpViewProps> = ({
     setDemoTokenIdx(0);
     setDemoQuizStage('reading');
     setDemoStepLabel(`1 / ${slice.length}`);
-    setDemoCaption(mr.demoIntro(demoWpm));
+    setDemoCaption(mr.demoIntro(Math.round(demoWpm / DEMO_TIME_SCALE)));
 
     let elapsed = 0;
     slice.forEach((tok, idx) => {
@@ -383,7 +383,7 @@ export const RsvpView: React.FC<RsvpViewProps> = ({
   const currentDemoToken = demoTokens[demoTokenIdx];
 
   return (
-    <section aria-label={mr.sectionAria} className="max-w-5xl mx-auto space-y-5">
+    <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} aria-label={mr.sectionAria} className="max-w-5xl mx-auto space-y-5">
       <SessionControlBar
         moduleTitle={mr.controlTitle}
         variantBadge={`${wpm} WPM`}
@@ -422,7 +422,7 @@ export const RsvpView: React.FC<RsvpViewProps> = ({
         onStop={stopDemo}
       />
 
-      <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
+      <AutoDemoStage playing={demoState === 'playing'} className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
         <PauseOverlay
           visible={phase === 'PAUSED'}
           moduleTitle={mr.controlTitle}
@@ -636,7 +636,7 @@ export const RsvpView: React.FC<RsvpViewProps> = ({
             ]}
           />
         )}
-      </div>
+      </AutoDemoStage>
 
       <ModuleInfoAndHistory
         moduleId="rsvp"

@@ -5,15 +5,15 @@
  * 程式用途：實作舒爾特方格（NxN 標準網格與五種 Voronoi 變體圖型）互動介面、即時預覽與控制列
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FrameClock } from '../../core/clock';
 import { DemoScheduler } from '../../core/demoRunner';
 import { classifyPointerEvent, computeInputProfile, InputTracker } from '../../core/input';
 import { SessionStateMachine } from '../../core/stateMachine';
-import type { SessionPhase, SessionRecord } from '../../core/types';
+import type { InputDevice, SessionPhase, SessionRecord } from '../../core/types';
 import { useI18n } from '../../i18n/context';
 import { db } from '../../storage/db';
-import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { AutoDemoBanner, AutoDemoStage } from '../../ui/AutoDemoBanner';
 import { ModuleInfoAndHistory } from '../../ui/ModuleInfoAndHistory';
 import { OrientationGuard } from '../../ui/OrientationGuard';
 import { PauseOverlay } from '../../ui/PauseOverlay';
@@ -112,6 +112,13 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
   const ms = t.modules.schulte;
   const [variant, setVariant] = useState<SchulteVariant>('grid_5x5');
   const [phase, setPhase] = useState<SessionPhase>('IDLE');
+  const sectionRef = useRef<HTMLElement>(null);
+  const demoFocus = useRef(false);
+  const keyboardStart = useRef(false);
+
+  useLayoutEffect(() => {
+    sectionRef.current?.focus();
+  }, []);
   const [gridNumbers, setGridNumbers] = useState<number[]>(() => generateGridBoard(5));
   const [voronoiBoard, setVoronoiBoard] = useState<{
     boundary: Point2D[];
@@ -278,6 +285,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
       if (e.code === 'Escape') {
         if (demoStateRef.current !== 'idle') {
           e.preventDefault();
+          demoFocus.current = true;
           stopDemo();
           return;
         }
@@ -292,7 +300,23 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handlePauseToggle, stopDemo]);
 
-  const startSession = (e: React.PointerEvent<HTMLButtonElement>): void => {
+  useLayoutEffect(() => {
+    if (!demoFocus.current || demoState !== 'idle') return;
+    const button = sectionRef.current?.querySelector<HTMLButtonElement>('[data-testid="btn-auto-demo"]');
+    if (button) {
+      button.focus();
+      demoFocus.current = false;
+    }
+  }, [demoState]);
+
+  useLayoutEffect(() => {
+    if (phase === 'RUNNING' && keyboardStart.current) {
+      sectionRef.current?.focus();
+      keyboardStart.current = false;
+    }
+  }, [phase]);
+
+  const startSession = (device: InputDevice): void => {
     stopDemo();
     const sm = smRef.current;
     const clock = clockRef.current;
@@ -305,7 +329,8 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
     }
 
     input.reset();
-    input.recordControlInteraction(classifyPointerEvent(e));
+    input.recordControlInteraction(device);
+    keyboardStart.current = device === 'keyboard';
     clock.resetQualityFlags();
 
     if (parsed.mode === 'grid') {
@@ -327,6 +352,16 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
       sm.startRunning();
     });
   };
+
+  const startWithPointer = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.isPrimary && event.button === 0) startSession(classifyPointerEvent(event));
+  };
+  const startWithKeyboard = () => startSession('keyboard');
+
+  const stopDemoAndRestoreFocus = useCallback(() => {
+    demoFocus.current = true;
+    stopDemo();
+  }, [stopDemo]);
 
   const handleCellPointerDown = async (
     num: number,
@@ -411,7 +446,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
       : ms.voronoiBadge(ms.shapes[parsed.shape], parsed.count);
 
   return (
-    <section aria-label={ms.sectionAria} className="max-w-5xl mx-auto space-y-5">
+    <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} ref={sectionRef} tabIndex={-1} data-training-focus aria-label={ms.sectionAria} className="max-w-5xl mx-auto space-y-5">
       <OrientationGuard moduleLabel={ms.orientationLabel} />
 
       <SessionControlBar
@@ -423,7 +458,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         onAbandon={handleAbandon}
         onStartDemo={startDemo}
         isDemo={demoState !== 'idle'}
-        onStopDemo={stopDemo}
+        onStopDemo={stopDemoAndRestoreFocus}
         statusItems={[
           {
             label: ms.statusTarget,
@@ -435,13 +470,49 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         ]}
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="schulte-start"
+              onPointerDown={startWithPointer}
+              onClick={(e) => { if (e.detail === 0) startWithKeyboard(); }}
+              className="btn-tactile min-h-12 px-5 rounded-xl bg-brand-primary text-white font-semibold text-sm hover:opacity-95"
+            >
+              {t.common.startTraining}
+            </button>
+          </div>
+        }
+      />
+
+      <AutoDemoBanner
+        visible={demoState !== 'idle'}
+        isFinished={demoState === 'done'}
+        caption={demoCaption}
+        stepLabel={demoStepLabel}
+        onReplay={startDemo}
+        onStop={stopDemoAndRestoreFocus}
+      />
+
+      {/* Stimulus Stage Card */}
+      <AutoDemoStage playing={demoState === 'playing'} className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
+        <PauseOverlay
+          visible={phase === 'PAUSED'}
+          moduleTitle={ms.controlTitle}
+          onResume={handlePauseToggle}
+          onAbandon={handleAbandon}
+          onReturnHome={handleReturnHomeSafe}
+        />
+
+        {/* Quick Shape & Mode Selector (IDLE / SUMMARY) */}
+        {(phase === 'IDLE' || phase === 'SUMMARY') && demoState !== 'playing' && (
+          <div className="rounded-2xl bg-[#f7f9fc] border border-[#c4c6cf]/60 p-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
             <select
               id="schulte-variant"
               aria-label={ms.variantAria}
               data-testid="schulte-variant"
               value={variant}
               onChange={(e) => selectVariant(e.target.value as SchulteVariant)}
-              className="min-h-12 px-3 rounded-xl border border-[#c4c6cf] bg-[#f7f9fc] text-sm font-semibold text-[#191c1e]"
+              className="min-h-12 w-full sm:w-auto max-w-full px-3 rounded-xl border border-[#c4c6cf] bg-[#f7f9fc] text-sm font-semibold text-[#191c1e]"
             >
               <optgroup label={ms.gridGroupLabel}>
                 {[3, 4, 5, 6, 7, 8, 9].map((n) => (
@@ -463,40 +534,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                 )}
               </optgroup>
             </select>
-            <button
-              type="button"
-              data-testid="schulte-start"
-              onPointerDown={startSession}
-              className="btn-tactile min-h-12 px-5 rounded-xl bg-brand-primary text-white font-semibold text-sm hover:opacity-95"
-            >
-              {t.common.startTraining}
-            </button>
-          </div>
-        }
-      />
-
-      <AutoDemoBanner
-        visible={demoState !== 'idle'}
-        isFinished={demoState === 'done'}
-        caption={demoCaption}
-        stepLabel={demoStepLabel}
-        onReplay={startDemo}
-        onStop={stopDemo}
-      />
-
-      {/* Stimulus Stage Card */}
-      <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
-        <PauseOverlay
-          visible={phase === 'PAUSED'}
-          moduleTitle={ms.controlTitle}
-          onResume={handlePauseToggle}
-          onAbandon={handleAbandon}
-          onReturnHome={handleReturnHomeSafe}
-        />
-
-        {/* Quick Shape & Mode Selector (IDLE / SUMMARY) */}
-        {(phase === 'IDLE' || phase === 'SUMMARY') && (
-          <div className="rounded-2xl bg-[#f7f9fc] border border-[#c4c6cf]/60 p-4 space-y-3">
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -584,8 +622,10 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
 
         {(phase === 'RUNNING' || phase === 'IDLE') && parsed.mode === 'grid' && (
           <div className="space-y-4">
+            <div className="schulte-board">
             <div
-              className={`grid ${GRID_COLS_CLASS[parsed.size] ?? 'grid-cols-5'} gap-2 sm:gap-2.5 max-w-lg mx-auto select-none`}
+              data-testid="schulte-grid"
+              className={`schulte-board-grid grid ${GRID_COLS_CLASS[parsed.size] ?? 'grid-cols-5'} select-none`}
             >
               {(phase === 'IDLE' && demoState === 'idle'
                 ? Array.from({ length: parsed.size * parsed.size }, (_, i) => i + 1)
@@ -607,7 +647,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                     onPointerDown={(e) => {
                       void handleCellPointerDown(num, e);
                     }}
-                    className={`btn-tactile aspect-square min-h-12 rounded-xl border font-bold tabular-nums text-base sm:text-xl flex items-center justify-center ${
+                    className={`btn-tactile schulte-board-cell aspect-square border font-bold tabular-nums flex items-center justify-center ${
                       isWrong
                         ? 'animate-cell-error bg-[#ba1a1a] text-white border-[#ba1a1a]'
                         : isDemoTarget
@@ -624,6 +664,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                 );
               })}
             </div>
+            </div>
             <p className="text-center text-xs text-[#74777f]">
               {phase === 'IDLE'
                 ? ms.idleGridHint(totalCount)
@@ -633,7 +674,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         )}
 
         {(phase === 'RUNNING' || phase === 'IDLE') && parsed.mode === 'voronoi' && (
-          <div className="max-w-lg mx-auto select-none space-y-3">
+          <div className="schulte-board select-none space-y-3">
             <svg
               viewBox="-262 -262 524 524"
               className="w-full h-auto block"
@@ -731,7 +772,8 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
           <SessionSummaryCard
             testId="schulte-summary"
             qualityFlags={lastSummary.qualityFlags}
-            onRestart={startSession}
+            onRestart={startWithPointer}
+            onKeyboardRestart={startWithKeyboard}
             onReturnHome={handleReturnHomeSafe}
             metrics={[
               {
@@ -758,7 +800,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
             ]}
           />
         )}
-      </div>
+      </AutoDemoStage>
 
       <ModuleInfoAndHistory
         moduleId="schulte"

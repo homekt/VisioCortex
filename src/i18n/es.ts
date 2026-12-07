@@ -7,6 +7,20 @@
 import type { Messages } from './types';
 
 export const ES_MESSAGES: Messages = {
+  pilot: {
+    startSchulte: "Abrir tabla de Schulte",
+    chooseModule: "Elegir otro ejercicio",
+    firstRun: "Empieza con la tabla de Schulte o elige un ejercicio por categoría. El resultado aparecerá abajo cuando completes una sesión.",
+    manageData: "Gestionar datos",
+    latestSession: "Última sesión",
+    reopen: "Volver a abrir",
+    loading: "Cargando registros locales de entrenamiento…",
+    loadError: "No se pudieron cargar los registros locales.",
+    retry: "Reintentar",
+    reviewProgress: "Ver progreso e historial",
+    empty: "Aún no hay registros de entrenamiento",
+    resetFilter: "Mostrar todos los registros",
+  },
   common: {
     brandTitle: 'Entrenador Cognitivo y Visual',
     brandShort: 'VisioCortex v2.2',
@@ -22,6 +36,8 @@ export const ES_MESSAGES: Messages = {
     replayDemo: 'Repetir',
     demoPlayingBadge: 'Demo automática en curso',
     demoDoneBadge: 'Demo completada',
+    demoWatchHint: "Sigue las marcas y las indicaciones de cada paso. No tienes que responder. Pulsa Esc o Detener demostración para salir.",
+    demoFinishedHint: "Repite la demostración para revisar los pasos. Para empezar a entrenar, selecciona Detener demostración.",
     demoHeaderBadge: 'Modo demo (sin puntuación)',
     loadingModule: 'Cargando módulo...',
     close: 'Cerrar',
@@ -90,8 +106,8 @@ export const ES_MESSAGES: Messages = {
     offlineSyncing: 'Sincronizando caché...',
     focusMode: 'Modo enfoque',
     showSidebar: 'Mostrar menú',
-    themeLight: 'Claro',
-    themeDark: 'Oscuro',
+    themeLight: 'Cambiar al modo diurno',
+    themeDark: 'Cambiar al modo nocturno',
     fontLabel: 'Fuente',
     fontGroupAria: 'Tamaño de fuente del menú y guía',
     fontScales: {

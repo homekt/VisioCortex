@@ -9,6 +9,20 @@ import type { ModuleId } from '../core/types';
 import type { VoronoiShape } from '../modules/schulte/engine';
 
 export interface Messages {
+  pilot: {
+    startSchulte: string;
+    chooseModule: string;
+    firstRun: string;
+    manageData: string;
+    latestSession: string;
+    reopen: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    reviewProgress: string;
+    empty: string;
+    resetFilter: string;
+  };
   readonly common: {
     readonly brandTitle: string;
     readonly brandShort: string;
@@ -24,6 +38,8 @@ export interface Messages {
     readonly replayDemo: string;
     readonly demoPlayingBadge: string;
     readonly demoDoneBadge: string;
+    readonly demoWatchHint: string;
+    readonly demoFinishedHint: string;
     readonly demoHeaderBadge: string;
     readonly loadingModule: string;
     readonly close: string;

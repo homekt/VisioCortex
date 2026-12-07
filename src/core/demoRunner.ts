@@ -10,6 +10,8 @@ import type { Locale } from './preferences';
 import type { FlankerStimulus } from '../modules/flanker/engine';
 import { getStroopColorLabel, type StroopStimulus } from '../modules/stroop/engine';
 
+export const DEMO_TIME_SCALE = 1.6;
+
 export class DemoScheduler {
   private runId = 0;
   private timers = new Set<number>();
@@ -32,7 +34,7 @@ export class DemoScheduler {
       if (this.isActive(token)) {
         fn();
       }
-    }, delayMs);
+    }, delayMs * DEMO_TIME_SCALE);
     this.timers.add(id);
   }
 

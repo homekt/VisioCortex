@@ -5,7 +5,7 @@
  * 程式用途：依 Stitch 非對稱 Bento 設計實作個人認知儀表板、模組 PB 統計、篩選刪除與本機備份管理
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ModuleId, SessionInputProfile, SessionRecord } from '../core/types';
 import {
   computePersonalBest,
@@ -16,11 +16,17 @@ import { useI18n } from '../i18n/context';
 import { computeTmtSwitchingCost } from '../modules/tmt/engine';
 import { exportBackupJson, exportSessionsCsv, importBackupJson } from '../storage/backup';
 import { db } from '../storage/db';
-import { MODULE_NAV_ITEMS, type ModuleNavItem } from './Layout';
+import { MODULE_NAV_ITEMS } from './Layout';
+import { TrainingModuleIcon } from './TrainingModuleIcon';
 
 export interface DashboardProps {
   readonly refreshSignal: number;
-  readonly onLaunchModule: (moduleId: ModuleId) => void;
+  readonly onLaunchModule: (moduleId: ModuleId, triggerId: string) => void;
+  readonly restoreFocus: () => void;
+  readonly selectedModule: ModuleId;
+  readonly onSelectModule: (moduleId: ModuleId) => void;
+  readonly historyFilter: 'all' | ModuleId;
+  readonly onFilterHistory: (filter: 'all' | ModuleId) => void;
 }
 
 const CHART_W = 680;
@@ -39,31 +45,45 @@ const TRACK_STYLES: Record<
   mouse: { stroke: '#64748B', dash: '2 4' },
 };
 
-const DOMAIN_PILL_CLASSES: Record<ModuleNavItem['category'], string> = {
-  spatial: 'bg-[#c5ebdd] text-[#002019]',
-  speed: 'bg-[#d5e3ff] text-[#001c3b]',
-  memory: 'bg-[#ffdcbd] text-[#2c1600]',
-};
-
-export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchModule }) => {
+export const Dashboard: React.FC<DashboardProps> = ({
+  refreshSignal, onLaunchModule, restoreFocus, selectedModule, onSelectModule,
+  historyFilter, onFilterHistory,
+}) => {
   const { locale, t } = useI18n();
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
-  const [selectedModule, setSelectedModule] = useState<ModuleId>('schulte');
-  const [historyFilter, setHistoryFilter] = useState<'all' | ModuleId>('all');
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const loadRequest = useRef(0);
+  const latestSession = sessions[sessions.length - 1];
+  const loadFeedback = useRef<HTMLDivElement>(null);
   const [backupMessage, setBackupMessage] = useState<{
     type: 'ok' | 'err';
     text: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const historyFilterRef = useRef<HTMLSelectElement>(null);
 
   const loadSessions = useCallback(async () => {
-    const rows = await db.sessions.orderBy('startedAt').toArray();
-    setSessions(rows);
+    const request = ++loadRequest.current;
+    setLoadState('loading');
+    try {
+      const rows = await db.sessions.orderBy('startedAt').toArray();
+      if (request === loadRequest.current) {
+        setSessions(rows);
+        setLoadState('ready');
+      }
+    } catch {
+      if (request === loadRequest.current) setLoadState('error');
+    }
   }, []);
 
   useEffect(() => {
     void loadSessions();
+    return () => { loadRequest.current++; };
   }, [loadSessions, refreshSignal]);
+
+  useLayoutEffect(() => {
+    if (loadState !== 'loading') restoreFocus();
+  }, [loadState, restoreFocus]);
 
   const moduleSessions = useMemo(
     () =>
@@ -82,7 +102,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
   }, [historyFilter, sessions]);
 
   const switchingCost = useMemo(() => computeTmtSwitchingCost(sessions), [sessions]);
-  const selectedLocalizedNav = t.nav.modules[selectedModule];
 
   const chartData = useMemo(() => {
     if (moduleSessions.length === 0) return null;
@@ -177,7 +196,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
       {/* Top Heading + Backup Actions */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-primary">
+          <h1 id="dashboard-title" tabIndex={-1} className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-primary">
             {t.dashboard.title}
           </h1>
           <p className="text-xs sm:text-sm text-[#43474e]">
@@ -185,50 +204,129 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+
+      </div>
+      <section aria-labelledby="training-entry-title" className="rounded-2xl border border-[#c4c6cf]/60 bg-white p-4 sm:p-6 space-y-4">
+        <h2 id="training-entry-title" className="text-lg font-bold text-brand-primary">
+          {t.common.startTraining}
+        </h2>
+        <p className="text-sm text-[#43474e]">
+          {loadState === 'ready' && sessions.length === 0 ? t.pilot.firstRun : t.dashboard.studioSubtitle}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
           <button
+            id="launch-schulte-primary"
             type="button"
-            onClick={() => {
-              void handleExportJson();
-            }}
-            className="btn-tactile min-h-12 px-4 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf] text-[#191c1e] text-xs sm:text-sm font-semibold"
+            className="btn-tactile min-h-12 rounded-xl bg-brand-primary px-5 text-sm font-bold text-white"
+            onClick={(e) => onLaunchModule('schulte', e.currentTarget.id)}
           >
-            {t.dashboard.exportJson}
+            {t.pilot.startSchulte}
           </button>
-          <label className="btn-tactile min-h-12 px-4 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf] text-[#191c1e] text-xs sm:text-sm font-semibold inline-flex items-center cursor-pointer">
-            {t.dashboard.importJson}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,application/json"
-              onChange={(e) => {
-                void handleImportJson(e);
-              }}
-              className="sr-only"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="btn-tactile min-h-12 px-4 rounded-xl bg-brand-navy text-white text-xs sm:text-sm font-semibold hover:opacity-95"
-          >
-            {t.dashboard.exportCsv}
-          </button>
+          <a href="#training-modules" className="inline-flex min-h-12 items-center rounded-xl px-3 text-sm font-semibold text-brand-primary underline">
+            {t.pilot.chooseModule}
+          </a>
+          {loadState === 'ready' && sessions.length > 0 && (
+            <a href="#training-progress" onClick={() => { if (latestSession) onSelectModule(latestSession.moduleId); }} className="inline-flex min-h-12 items-center rounded-xl px-3 text-sm font-semibold text-brand-primary underline">
+              {t.pilot.reviewProgress}
+            </a>
+          )}
         </div>
+        {loadState === 'ready' && latestSession && (
+          <div data-testid="latest-session" className="flex flex-wrap items-center gap-3 border-t border-[#c4c6cf]/60 pt-3 text-sm text-[#43474e]">
+            <div>
+              <span className="font-semibold">{t.pilot.latestSession}</span>
+              {' · '}{t.nav.modules[latestSession.moduleId].label}
+              {' · '}{formatSessionMetric(latestSession, locale)}
+            </div>
+            <button
+              id={`launch-recent-${latestSession.moduleId}`}
+              type="button"
+              className="btn-tactile min-h-12 rounded-xl px-3 font-semibold text-brand-primary underline"
+              onClick={(e) => onLaunchModule(latestSession.moduleId, e.currentTarget.id)}
+            >
+              {t.pilot.reopen}
+            </button>
+          </div>
+        )}
+      </section>
+
+      <div ref={loadFeedback} tabIndex={-1}>
+        {loadState === 'loading' && <p role="status" className="text-sm text-[#43474e]">{t.pilot.loading}</p>}
+        {loadState === 'error' && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p role="alert" className="text-sm font-semibold text-[#ba1a1a]">{t.pilot.loadError}</p>
+            <button type="button" className="btn-tactile min-h-12 px-4 rounded-xl bg-white text-brand-primary font-semibold"
+              onClick={() => { loadFeedback.current?.focus(); void loadSessions(); }}>
+              {t.pilot.retry}
+            </button>
+          </div>
+        )}
       </div>
 
-      {backupMessage && (
-        <div
-          role="status"
-          className={`rounded-xl px-4 py-3 text-sm font-medium border ${
-            backupMessage.type === 'ok'
-              ? 'bg-[#c5ebdd]/60 border-[#43655a]/30 text-[#002019]'
-              : 'bg-[#ffdad6] border-[#ba1a1a]/30 text-[#93000a]'
-          }`}
-        >
-          {backupMessage.text}
+      {/* 9 Training Modules Studio Grid */}
+      <section id="training-modules" tabIndex={-1} aria-labelledby="training-modules-title" className="space-y-4 scroll-mt-28">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="training-modules-title" className="text-lg font-bold text-brand-primary">{t.dashboard.studioTitle}</h2>
+          <span className="text-xs font-medium text-[#74777f]">{t.dashboard.studioSubtitle}</span>
         </div>
-      )}
+
+        {(['spatial', 'speed', 'memory'] as const).map((cat) => {
+          const domainTitle = t.nav.categories[cat];
+          const items = MODULE_NAV_ITEMS.filter((m) => m.category === cat);
+          return (
+            <div key={cat} className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-[#43474e]">{domainTitle}</h3>
+              <div className="training-module-grid">
+                {items.map((item) => {
+                  const modSessions = sessions.filter((s) => s.moduleId === item.id);
+                  const pb = computePersonalBest(item.id, modSessions);
+                  const localized = t.nav.modules[item.id];
+                  return (
+                    <article
+                      key={item.id}
+                      data-training-card={item.id}
+                      className="bg-white rounded-2xl border border-[#c4c6cf]/60 p-4 shadow-studio flex flex-col justify-between gap-4 hover:border-brand-primary transition-colors"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-3">
+                          <TrainingModuleIcon moduleId={item.id} />
+                          <h4 className="min-w-0 break-words text-base font-bold text-brand-primary">{localized.label}</h4>
+                        </div>
+                        <p className="text-sm text-[#43474e] leading-relaxed">{localized.description}</p>
+                        <span className="training-card-record tabular-nums">
+                          {modSessions.length > 0
+                            ? t.dashboard.sessionsBest(
+                                modSessions.length,
+                                pb ? formatSessionMetric(pb, locale) : 'N/A',
+                              )
+                            : t.dashboard.noRecordYet}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        id={`launch-${item.id}`}
+                        aria-label={`${localized.label} — ${t.dashboard.launchCardBtn}`}
+                        onClick={(e) => onLaunchModule(item.id, e.currentTarget.id)}
+                        className="btn-tactile w-full min-h-12 px-4 rounded-xl bg-[#f2f4f7] hover:bg-[#e6e8eb] text-brand-primary text-sm font-semibold flex items-center justify-between"
+                      >
+                        <span>{t.dashboard.launchCardBtn}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+
+      {loadState === 'ready' && (
+      <section id="training-progress" tabIndex={-1} aria-label={t.pilot.reviewProgress} className="space-y-5 scroll-mt-28">
+
+
+
 
       {/* Asymmetric Upper Bento Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -245,7 +343,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
             <select
               aria-label={t.dashboard.chartSelectAria}
               value={selectedModule}
-              onChange={(e) => setSelectedModule(e.target.value as ModuleId)}
+              onChange={(e) => onSelectModule(e.target.value as ModuleId)}
               className="min-h-12 px-3.5 rounded-xl border border-[#c4c6cf] bg-[#f7f9fc] text-sm font-semibold text-[#191c1e]"
             >
               {MODULE_NAV_ITEMS.map((item) => (
@@ -365,7 +463,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
             </div>
           ) : (
             <div className="py-14 rounded-xl bg-[#f7f9fc] border border-dashed border-[#c4c6cf] text-center text-sm text-[#74777f]">
-              {t.dashboard.emptyChart(selectedLocalizedNav.label)}
+              {t.dashboard.emptyChart(t.nav.modules[selectedModule].label)}
             </div>
           )}
         </div>
@@ -404,78 +502,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
             )}
           </div>
 
-          <div className="bg-brand-primary rounded-2xl p-5 text-white shadow-studio space-y-3">
-            <div className="text-xs font-medium text-[#adc8f5]">{t.dashboard.quickLaunchHint}</div>
-            <div className="text-lg font-bold">{selectedLocalizedNav.label}</div>
-            <button
-              type="button"
-              onClick={() => onLaunchModule(selectedModule)}
-              className="btn-tactile w-full min-h-12 px-4 rounded-xl bg-white text-brand-primary text-sm font-bold hover:bg-[#f2f4f7]"
-            >
-              {t.dashboard.quickLaunchBtn}
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* 9 Training Modules Studio Grid */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-brand-primary">{t.dashboard.studioTitle}</h2>
-          <span className="text-xs font-medium text-[#74777f]">{t.dashboard.studioSubtitle}</span>
         </div>
-
-        {(['spatial', 'speed', 'memory'] as const).map((cat) => {
-          const domainTitle = t.nav.categories[cat];
-          const pillClass = DOMAIN_PILL_CLASSES[cat];
-          const items = MODULE_NAV_ITEMS.filter((m) => m.category === cat);
-          return (
-            <div key={cat} className="space-y-2.5">
-              <div className="text-xs font-bold text-[#43474e] tracking-wide">{domainTitle}</div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {items.map((item) => {
-                  const modSessions = sessions.filter((s) => s.moduleId === item.id);
-                  const pb = computePersonalBest(item.id, modSessions);
-                  const localized = t.nav.modules[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className="bg-white rounded-2xl border border-[#c4c6cf]/60 p-4 shadow-studio flex flex-col justify-between gap-4 hover:border-brand-primary transition-colors"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${pillClass}`}
-                          >
-                            {domainTitle}
-                          </span>
-                          <span className="text-[11px] font-medium text-[#74777f] tabular-nums">
-                            {modSessions.length > 0
-                              ? t.dashboard.sessionsBest(
-                                  modSessions.length,
-                                  pb ? formatSessionMetric(pb, locale) : 'N/A',
-                                )
-                              : t.dashboard.noRecordYet}
-                          </span>
-                        </div>
-                        <h3 className="text-base font-bold text-brand-primary">{localized.label}</h3>
-                        <p className="text-xs text-[#43474e] leading-relaxed">{localized.description}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onLaunchModule(item.id)}
-                        className="btn-tactile w-full min-h-12 px-4 rounded-xl bg-[#f2f4f7] hover:bg-[#e6e8eb] text-brand-primary text-sm font-semibold flex items-center justify-between"
-                      >
-                        <span>{t.dashboard.launchCardBtn}</span>
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
       </div>
 
       {/* Recent Sessions Table */}
@@ -487,9 +515,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
           </div>
 
           <select
+            ref={historyFilterRef}
             aria-label={t.dashboard.filterAria}
             value={historyFilter}
-            onChange={(e) => setHistoryFilter(e.target.value as 'all' | ModuleId)}
+            onChange={(e) => onFilterHistory(e.target.value as 'all' | ModuleId)}
             className="min-h-12 px-3 rounded-xl border border-[#c4c6cf] bg-[#f7f9fc] text-xs sm:text-sm font-semibold text-[#191c1e]"
           >
             <option value="all">{t.dashboard.filterAll}</option>
@@ -502,7 +531,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
         </div>
 
         {filteredHistory.length === 0 ? (
-          <p className="text-sm text-[#74777f] py-4">{t.dashboard.noMatchingHistory}</p>
+          <div className="space-y-2">
+            <p role="status" className="text-sm text-[#43474e] py-2">
+              {sessions.length === 0 ? t.pilot.empty : t.dashboard.noMatchingHistory}
+            </p>
+            {sessions.length > 0 && historyFilter !== 'all' && (
+              <button type="button" className="btn-tactile min-h-12 px-3 rounded-xl text-brand-primary underline"
+                onClick={() => {
+                  historyFilterRef.current?.focus();
+                  onFilterHistory('all');
+                }}>
+                {t.pilot.resetFilter}
+              </button>
+            )}
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
@@ -583,6 +625,53 @@ export const Dashboard: React.FC<DashboardProps> = ({ refreshSignal, onLaunchMod
           </div>
         )}
       </div>
+      </section>
+      )}
+      <details className="rounded-2xl border border-[#c4c6cf]/60 bg-white p-4 sm:p-5">
+        <summary className="min-h-12 cursor-pointer rounded-lg py-3 font-semibold text-brand-primary">{t.pilot.manageData}</summary>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              void handleExportJson();
+            }}
+            className="btn-tactile min-h-12 px-4 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf] text-[#191c1e] text-xs sm:text-sm font-semibold"
+          >
+            {t.dashboard.exportJson}
+          </button>
+          <label className="btn-tactile min-h-12 px-4 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf] text-[#191c1e] text-xs sm:text-sm font-semibold inline-flex items-center cursor-pointer">
+            {t.dashboard.importJson}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => {
+                void handleImportJson(e);
+              }}
+              className="sr-only"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="btn-tactile min-h-12 px-4 rounded-xl bg-brand-navy text-white text-xs sm:text-sm font-semibold hover:opacity-95"
+          >
+            {t.dashboard.exportCsv}
+          </button>
+        </div>
+        {backupMessage && (
+          <div
+            role="status"
+            className={`rounded-xl px-4 py-3 text-sm font-medium border ${
+              backupMessage.type === 'ok'
+                ? 'bg-[#c5ebdd]/60 border-[#43655a]/30 text-[#002019]'
+                : 'bg-[#ffdad6] border-[#ba1a1a]/30 text-[#93000a]'
+            }`}
+          >
+            {backupMessage.text}
+          </div>
+        )}
+      </details>
     </div>
   );
 };

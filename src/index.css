@@ -32,7 +32,6 @@
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-    overflow-x: hidden;
   }
 
   button:focus-visible,
@@ -407,4 +406,186 @@ html[data-font-scale="xlarge"] [data-testid="module-history-card"] th,
 html[data-font-scale="xlarge"] main p {
   font-size: 1.0625rem;
   line-height: 1.7;
+}
+
+
+/* Native disclosure controls share the visible focus treatment of buttons. */
+summary:focus-visible,
+#dashboard-title:focus-visible,
+#training-modules:focus-visible,
+#training-progress:focus-visible,
+[data-training-focus]:focus-visible {
+  outline: 2px solid #1e3a5f;
+  outline-offset: 3px;
+}
+
+html.dark summary:focus-visible,
+html.dark #dashboard-title:focus-visible,
+html.dark #training-modules:focus-visible,
+html.dark #training-progress:focus-visible,
+html.dark [data-training-focus]:focus-visible {
+  outline-color: #adc8f5;
+}
+
+/* Adapt to the browser's CSS viewport, including zoom and split-screen layouts. */
+.preference-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.app-toolbar,
+.toolbar-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .app-toolbar {
+    justify-content: space-between;
+  }
+}
+
+.training-module-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.625rem;
+  background: var(--surface-recess);
+  color: var(--color-primary);
+}
+
+.training-module-icon svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.training-card-record {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.preference-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.preference-group > span:first-child {
+  margin-inline-end: 0.25rem;
+}
+
+.training-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.schulte-board {
+  inline-size: min(100%, 32rem);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.schulte-board-grid {
+  gap: clamp(2px, 1.5cqw, 10px);
+}
+
+.schulte-board-cell {
+  min-inline-size: 0;
+  min-block-size: 0;
+  border-radius: clamp(4px, 2cqw, 12px);
+  font-size: clamp(0.75rem, 4cqw, 1.375rem);
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .schulte-board {
+    inline-size: min(100%, clamp(12rem, 70dvh, 32rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schulte-board-cell {
+    transition: none;
+  }
+}
+
+
+/* Presentation mode keeps the active cue and the full stimulus in the viewport. */
+html:has([data-auto-demo-layout="playing"]) {
+  overflow: hidden;
+}
+
+[data-app-shell]:has([data-auto-demo-layout="playing"]) [data-app-chrome] {
+  display: none;
+}
+
+section[data-auto-demo-layout="playing"] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(0.25rem, 1.5dvh, 1rem);
+  inline-size: 100%;
+  max-inline-size: none;
+  padding: clamp(0.375rem, 1.6vmin, 1.25rem);
+  background: var(--surface-canvas);
+}
+
+section[data-auto-demo-layout="playing"] > :not([data-testid="auto-demo-banner"], [data-auto-demo-stage]) {
+  display: none;
+}
+
+section[data-auto-demo-layout="playing"] > [data-testid="auto-demo-banner"] {
+  margin: 0;
+  inline-size: min(100%, 64rem);
+  justify-self: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.5rem;
+}
+
+[data-auto-demo-layout="playing"] [data-testid="auto-demo-caption"],
+[data-auto-demo-layout="playing"] [data-testid="auto-demo-instructions"] {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-auto-demo-layout="playing"] .auto-demo-actions {
+  grid-area: 1 / 2;
+  justify-content: end;
+}
+
+[data-auto-demo-layout="playing"] .auto-demo-actions button {
+  min-block-size: 2rem;
+  padding-inline: 0.5rem;
+}
+
+section[data-auto-demo-layout="playing"] > [data-auto-demo-stage] {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  overflow: clip;
+}
+
+[data-auto-demo-layout="playing"] [data-auto-demo-content] {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: min(100%, 64rem);
+  transform: translate(-50%, -50%) scale(var(--auto-demo-scale, 1));
 }

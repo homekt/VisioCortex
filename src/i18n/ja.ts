@@ -8,6 +8,20 @@
 import type { Messages } from './types';
 
 export const JA_MESSAGES: Messages = {
+  pilot: {
+    startSchulte: "シュルテ表を開く",
+    chooseModule: "ほかの練習を選ぶ",
+    firstRun: "シュルテ表から始めるか、カテゴリーから練習を選びます。練習を終えると結果が下に表示されます。",
+    manageData: "データ管理",
+    latestSession: "前回のトレーニング",
+    reopen: "もう一度開く",
+    loading: "端末内の練習記録を読み込み中…",
+    loadError: "端末内の練習記録を読み込めませんでした。",
+    retry: "再試行",
+    reviewProgress: "進捗と履歴を見る",
+    empty: "練習記録はまだありません",
+    resetFilter: "すべての記録を表示",
+  },
   common: {
     brandTitle: '視覚・脳認知トレーニング',
     brandShort: 'VisioCortex v2.2',
@@ -23,6 +37,8 @@ export const JA_MESSAGES: Messages = {
     replayDemo: 'もう一度再生',
     demoPlayingBadge: '自動操作デモ再生中',
     demoDoneBadge: 'デモ完了',
+    demoWatchHint: "画面の強調表示と手順を確認してください。回答は不要です。Esc キーか「デモ停止」で終了できます。",
+    demoFinishedHint: "「再生」で手順を見直せます。練習を始めるには「デモ停止」を選んでください。",
     demoHeaderBadge: 'デモ再生中（記録なし）',
     loadingModule: 'モジュールを読み込み中...',
     close: '閉じる',
@@ -91,8 +107,8 @@ export const JA_MESSAGES: Messages = {
     offlineSyncing: 'キャッシュ同期中...',
     focusMode: '集中モード',
     showSidebar: 'メニュー表示',
-    themeLight: 'ライト',
-    themeDark: 'ダーク',
+    themeLight: '昼間モードに切り替え',
+    themeDark: '夜間モードに切り替え',
     fontLabel: '文字',
     fontGroupAria: 'メニュー・解説の文字サイズ',
     fontScales: {

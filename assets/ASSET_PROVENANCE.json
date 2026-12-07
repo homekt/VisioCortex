@@ -140,27 +140,39 @@
     },
     {
       "path": "src/modules/rsvp/engine.ts",
-      "gitBlob": "daca94782906239a01473c2240bf79fa357c9571",
-      "sha256": "8ef67bf9be0077894d89486f693c36f54914eef47c9f3d2b2a3a9749af797e0f",
-      "sizeBytes": 11204,
+      "gitBlob": "9fff33cf52a4779a654bcedbd8bd8f177bf5f353",
+      "sha256": "8a01c001581fe7465f6ee7218a1bfc7786226e4ceb2185450ab38a70ae1d724a",
+      "sizeBytes": 14216,
       "format": "TypeScript",
-      "source": "Center-aligned RSVP tokenizer + 5 trilingual built-in passages (ORP removed on 2026-12-06)",
-      "author": "Repository commits ddcd26e / f7f6b9e / 2026-12-06",
+      "source": "Center-aligned RSVP tokenizer and nine built-in passages across zh-TW, en, ja and es (ORP removed on 2026-12-06)",
+      "author": "Repository commits ddcd26e / f7f6b9e / fe8311d",
       "license": "Apache-2.0 (project license)",
       "commercialRedistribution": "ALLOWED (under Apache-2.0)",
       "verifiedDate": "2026-12-06"
     },
     {
       "path": "src/modules/sdmt/View.tsx",
-      "gitBlob": "a5e8eb3f479817a8f18cf4c7e6956d384847ad0d",
-      "sha256": "3d02ea9de8f0af6c44e1acd8f9f7c728db38c1fb1c5019f6cb2c44160ad3d69f",
-      "sizeBytes": 19803,
+      "gitBlob": "3069fd03b5522f6afeb283640e9c984fdeea6bb3",
+      "sha256": "996f7b6f5ece43a89dd99e364281ec0b26683cf6d47f386925e1d34aa32dbf98",
+      "sizeBytes": 19944,
       "format": "TypeScript/SVG",
       "source": "12 basic SVG geometric primitives",
       "author": "Repository commit ddcd26e (clean-room history UNVERIFIED)",
       "license": "Apache-2.0 (project license)",
       "commercialRedistribution": "ALLOWED (under Apache-2.0)",
       "verifiedDate": "2026-12-06"
+    },
+    {
+      "path": "public/icons/training-modules.svg",
+      "gitBlob": "22250b73ae1e38955dd1ea79c79008b8191c1635",
+      "sha256": "9c33ec9c5647141f65658a21995374cd21185c621fa72aa967f4d375e4dfebd6",
+      "sizeBytes": 1585,
+      "format": "SVG",
+      "source": "Nine original training-module interface glyphs authored for VisioCortex",
+      "author": "VisioCortex contributors",
+      "license": "Apache-2.0 (project license)",
+      "commercialRedistribution": "ALLOWED (under Apache-2.0)",
+      "verifiedDate": "2026-12-07"
     }
   ]
 }

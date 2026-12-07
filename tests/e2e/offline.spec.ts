@@ -177,6 +177,7 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
       .getByTestId('nav-schulte')
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
+
     await page.getByTestId('font-scale-xlarge').click();
     await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'xlarge');
     const xlargeNavSize = await page

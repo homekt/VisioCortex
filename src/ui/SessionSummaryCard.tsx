@@ -21,6 +21,7 @@ export interface SessionSummaryCardProps {
   readonly metrics: readonly SummaryMetricTile[];
   readonly qualityFlags: QualityFlags;
   readonly onRestart: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  readonly onKeyboardRestart?: () => void;
   readonly onReturnHome: () => void;
 }
 
@@ -30,6 +31,7 @@ export const SessionSummaryCard: React.FC<SessionSummaryCardProps> = ({
   metrics,
   qualityFlags,
   onRestart,
+  onKeyboardRestart,
   onReturnHome,
 }) => {
   const { t } = useI18n();
@@ -115,6 +117,7 @@ export const SessionSummaryCard: React.FC<SessionSummaryCardProps> = ({
         <button
           type="button"
           onPointerDown={onRestart}
+          onClick={onKeyboardRestart ? (e) => { if (e.detail === 0) onKeyboardRestart(); } : undefined}
           className="btn-tactile min-h-12 px-5 rounded-xl bg-brand-primary text-white text-sm font-semibold hover:opacity-95"
         >
           {t.summary.restart}

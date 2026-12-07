@@ -8,6 +8,20 @@
 import type { Messages } from './types';
 
 export const EN_MESSAGES: Messages = {
+  pilot: {
+    startSchulte: "Open Schulte Table",
+    chooseModule: "Choose another exercise",
+    firstRun: "Start with Schulte Table or choose an exercise by category. Your result will appear below after a completed session.",
+    manageData: "Manage data",
+    latestSession: "Latest session",
+    reopen: "Open again",
+    loading: "Loading local training records…",
+    loadError: "Could not load local training records.",
+    retry: "Retry",
+    reviewProgress: "Review progress and history",
+    empty: "No training records yet",
+    resetFilter: "Show all records",
+  },
   common: {
     brandTitle: 'Cognitive & Visual Trainer',
     brandShort: 'VisioCortex v2.2',
@@ -23,6 +37,8 @@ export const EN_MESSAGES: Messages = {
     replayDemo: 'Replay',
     demoPlayingBadge: 'Auto-Demo Running',
     demoDoneBadge: 'Demo Complete',
+    demoWatchHint: "Follow the highlights and step-by-step instructions. Watch without responding. Press Esc or Stop demo to exit.",
+    demoFinishedHint: "Replay to review the steps. Select Stop demo when you’re ready to start training.",
     demoHeaderBadge: 'Demo Mode (Unscored)',
     loadingModule: 'Loading module...',
     close: 'Close',
@@ -91,8 +107,8 @@ export const EN_MESSAGES: Messages = {
     offlineSyncing: 'Syncing Cache...',
     focusMode: 'Focus Mode',
     showSidebar: 'Show Sidebar',
-    themeLight: 'Light',
-    themeDark: 'Dark',
+    themeLight: 'Switch to day mode',
+    themeDark: 'Switch to night mode',
     fontLabel: 'Font',
     fontGroupAria: 'Menu and guide font size',
     fontScales: {

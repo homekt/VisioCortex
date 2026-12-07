@@ -7,6 +7,8 @@
 
 import { expect, test } from '@playwright/test';
 
+test.use({ actionTimeout: 10000 });
+
 test.describe('Multilingual Support (zh-TW / en / ja)', () => {
   test('switches between zh-TW, en, and ja, persists after reload, and checks mobile overflow', async ({
     page,
@@ -83,9 +85,8 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
     // Restore desktop viewport
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    // 3. Switch to Japanese via sidebar language switcher
-    await expect(page.getByTestId('lang-sidebar-ja')).toBeVisible();
-    await page.getByTestId('lang-sidebar-ja').click();
+    // 3. Switch to Japanese through the visible language buttons
+    await page.getByTestId('lang-ja').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page.getByRole('heading', { name: /ストループ検査/ })).toBeVisible();
     await expect(page.getByTestId('module-guide-card')).toContainText(

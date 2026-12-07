@@ -8,6 +8,20 @@
 import type { Messages } from './types';
 
 export const ZH_TW_MESSAGES: Messages = {
+  pilot: {
+    startSchulte: "開始舒爾特方格",
+    chooseModule: "選擇其他訓練",
+    firstRun: "從舒爾特方格開始，或依類別選擇練習。完成一輪後，成績會出現在下方。",
+    manageData: "資料管理",
+    latestSession: "最近一次訓練",
+    reopen: "再次開啟",
+    loading: "正在讀取本機訓練紀錄…",
+    loadError: "無法讀取本機訓練紀錄。",
+    retry: "重試",
+    reviewProgress: "查看分析與紀錄",
+    empty: "尚無訓練紀錄",
+    resetFilter: "顯示全部紀錄",
+  },
   common: {
     brandTitle: '視覺與大腦認知訓練',
     brandShort: '認知訓練 v2.2',
@@ -23,6 +37,8 @@ export const ZH_TW_MESSAGES: Messages = {
     replayDemo: '重新播放',
     demoPlayingBadge: '自動操作展示中',
     demoDoneBadge: '展示完成',
+    demoWatchHint: "跟著畫面標示與每一步提示觀看。展示時不用作答，按 Esc 或「停止展示」可退出。",
+    demoFinishedHint: "想再看一次可按「重播」。準備好練習時，按「停止展示」回到訓練入口。",
     demoHeaderBadge: '自動展示中（不計成績）',
     loadingModule: '載入訓練模組中...',
     close: '關閉',
@@ -91,8 +107,8 @@ export const ZH_TW_MESSAGES: Messages = {
     offlineSyncing: '快取同步中...',
     focusMode: '專注模式',
     showSidebar: '顯示側邊選單',
-    themeLight: '淺色',
-    themeDark: '深色',
+    themeLight: '切換日間模式',
+    themeDark: '切換夜間護眼',
     fontLabel: '字型',
     fontGroupAria: '選單與說明字型大小',
     fontScales: {

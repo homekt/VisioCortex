@@ -18,7 +18,7 @@ import { SessionStateMachine } from '../../core/stateMachine';
 import type { InputDevice, SessionPhase, SessionRecord } from '../../core/types';
 import { useI18n } from '../../i18n/context';
 import { db } from '../../storage/db';
-import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { AutoDemoBanner, AutoDemoStage } from '../../ui/AutoDemoBanner';
 import { ModuleInfoAndHistory } from '../../ui/ModuleInfoAndHistory';
 import { PauseOverlay } from '../../ui/PauseOverlay';
 import { SessionControlBar } from '../../ui/SessionControlBar';
@@ -481,7 +481,7 @@ export const DualNBackView: React.FC<DualNBackViewProps> = ({
   const currentStim = sequence[stepIdx];
 
   return (
-    <section aria-label={md.sectionAria} className="max-w-5xl mx-auto space-y-5">
+    <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} aria-label={md.sectionAria} className="max-w-5xl mx-auto space-y-5">
       <SessionControlBar
         moduleTitle={md.controlTitle}
         variantBadge={`N = ${nLevel}`}
@@ -550,7 +550,7 @@ export const DualNBackView: React.FC<DualNBackViewProps> = ({
         onStop={stopDemo}
       />
 
-      <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
+      <AutoDemoStage playing={demoState === 'playing'} className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
         <PauseOverlay
           visible={phase === 'PAUSED'}
           moduleTitle={md.controlTitle}
@@ -688,7 +688,7 @@ export const DualNBackView: React.FC<DualNBackViewProps> = ({
             ]}
           />
         )}
-      </div>
+      </AutoDemoStage>
 
       <ModuleInfoAndHistory
         moduleId="dual-n-back"
