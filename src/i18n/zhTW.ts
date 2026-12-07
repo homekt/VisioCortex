@@ -1,3 +1,4 @@
+import { practiceLabels } from '../modules/cognitive-practice/copy';
 /**
  * 程式名稱：zhTW.ts
  * 生成日期：2026-12-05
@@ -57,15 +58,18 @@ export const ZH_TW_MESSAGES: Messages = {
       memory: '工作記憶與序列',
     },
     modules: {
+      'change-detection': { label: practiceLabels['zh-TW']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['zh-TW']['change-detection'][1] },
+      'go-no-go': { label: practiceLabels['zh-TW']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['zh-TW']['go-no-go'][1] },
+      'task-switch': { label: practiceLabels['zh-TW']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['zh-TW']['task-switch'][1] },
       schulte: {
         label: '1. 舒爾特方格',
         shortTag: '5×5',
-        description: '訓練周邊視覺廣度、快速掃視與注意力穩定度。',
+        description: '依序搜尋數字，練習視覺定位與掃描。',
       },
       mot: {
         label: '2. 多目標追蹤',
         shortTag: 'MOT',
-        description: '強化動態視覺追蹤與平行分配性注意力資源。',
+        description: '練習同時追蹤數個移動目標。',
       },
       tmt: {
         label: '3. 連線測驗 A/B',
@@ -88,19 +92,19 @@ export const ZH_TW_MESSAGES: Messages = {
         description: '測量視覺掃描、聯想配對與訊息處理極限速度。',
       },
       'dual-n-back': {
-        label: '7. 雙重 N-Back',
+        label: '9. 雙重 N-Back',
         shortTag: '2-Back',
         description: '同步更新視覺空間與聽覺語音序列，擴展工作記憶。',
       },
       corsi: {
-        label: '8. 科西積木',
+        label: '10. 科西積木',
         shortTag: 'Corsi',
         description: '評估順向與逆向空間位置廣度與序列編碼能力。',
       },
       rsvp: {
-        label: '9. RSVP 速讀',
+        label: '11. RSVP 閱讀',
         shortTag: 'WPM',
-        description: '快速序列視覺呈現訓練，抑制默讀並提升閱讀詞頻。',
+        description: '比較逐詞呈現和全文閱讀的理解表現。',
       },
     },
     offlineReady: '可離線使用（Offline Ready）',
@@ -168,7 +172,7 @@ export const ZH_TW_MESSAGES: Messages = {
     quickLaunchHint: '快速進入訓練（含原理與方法說明）',
     quickLaunchBtn: '前往訓練 →',
     studioTitle: '認知訓練模組工作室',
-    studioSubtitle: '3 大領域 · 9 項標準化範式（內建原理與紀錄）',
+    studioSubtitle: '3 大領域 · 12 項認知練習（附原理與紀錄）',
     sessionsBest: (count, pb) => `${count} 場 · 最佳 ${pb}`,
     noRecordYet: '尚未紀錄',
     launchCardBtn: '開始訓練與查看說明',
@@ -307,7 +311,7 @@ export const ZH_TW_MESSAGES: Messages = {
       legendTarget: (count) => `橙色光環：目標球 (${count} 顆)`,
       legendDistractor: (count) => `藍色：干擾球 (${count} 顆)`,
       legendHint: '· 追蹤移動 8 秒後指認，對稱階梯法自動調速',
-      summarySpeed: '末六題幾何平均速度',
+      summarySpeed: '本輪追蹤速度估計',
       summaryAccuracy: '試次全對率',
       summaryInput: '輸入歸類',
       summaryFinalSpeed: '最後階梯速率',
@@ -414,7 +418,7 @@ export const ZH_TW_MESSAGES: Messages = {
     },
     dualNBack: {
       sectionAria: '雙重 N-Back 訓練',
-      controlTitle: '7. 雙重 N-Back',
+      controlTitle: '9. 雙重 N-Back',
       nSelectAria: 'N 值設定',
       paceAria: '刺激間隔',
       paceStandard: '標準 2500ms',
@@ -450,7 +454,7 @@ export const ZH_TW_MESSAGES: Messages = {
     },
     corsi: {
       sectionAria: '科西積木點擊測驗',
-      controlTitle: '8. 科西積木（Corsi Block）',
+      controlTitle: '10. 科西積木（Corsi Block）',
       badgeForward: '順向記憶',
       badgeBackward: '逆向記憶',
       directionAria: '科西方向',
@@ -482,15 +486,15 @@ export const ZH_TW_MESSAGES: Messages = {
     },
     rsvp: {
       sectionAria: 'RSVP 快速序列視覺閱讀',
-      controlTitle: '9. RSVP 速讀訓練',
-      startBtn: '開始速讀',
+      controlTitle: '11. RSVP 閱讀練習',
+      startBtn: '開始閱讀',
       statusProgress: '進度',
       statusQuiz: '理解測驗',
       statusSpeed: '速率',
-      sourceBuiltin: '內建題庫 (9 篇)',
+      sourceBuiltin: '閱讀題庫',
       sourceCustom: '自由貼上 / 匯入文本',
-      speedLabel: (wpm) => `速度：${wpm} WPM`,
-      passageSelectAria: '選擇內建短文',
+      speedLabel: (wpm) => `播放設定：${wpm} WPM`,
+      passageSelectAria: '選擇閱讀文章',
       langTag: {
         'zh-TW': '繁中',
         en: 'EN',
@@ -507,11 +511,11 @@ export const ZH_TW_MESSAGES: Messages = {
       demoProgress: (idx, total) => `示範進度 ${idx} / ${total} · 中央置中呈現`,
       demoQuizTitle: '理解測驗範例（第 1 題）',
       demoCorrectBadge: '✓ 正解',
-      summarySpeed: '閱讀速度',
+      summarySpeed: '播放設定',
       summaryAccuracy: '理解測驗正確率',
       summaryTokens: '詞彙總數',
       summaryMode: '模式',
-      summaryModeQuiz: '內建理解測驗',
+      summaryModeQuiz: '閱讀理解測驗',
       summaryModeCustom: '自由貼文無題庫',
       demoIntro: (wpm) =>
         `視線輕放於畫面中央，詞彙將以 ${wpm} WPM 置中逐詞閃現（減少眼球掃視）`,

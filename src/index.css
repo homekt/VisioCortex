@@ -485,10 +485,57 @@ html.dark [data-training-focus]:focus-visible {
   margin-inline-end: 0.25rem;
 }
 
+/* Query the catalog after reserving sidebar and page padding. Em thresholds
+   also reserve more room when the user increases the app's text size. */
+.training-catalog {
+  container: training-catalog / inline-size;
+  font-size: 1rem;
+}
+
+html[data-font-scale="large"] .training-catalog {
+  font-size: 1.125rem;
+}
+
+html[data-font-scale="xlarge"] .training-catalog {
+  font-size: 1.25rem;
+}
+
+/* The basis sets the maximum cards per row. Flex growth fills spare
+   space within each row, including rows with fewer cards. */
 .training-module-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
+}
+
+.training-module-grid > article {
+  flex: 1 1 var(--training-card-basis, 100%);
+}
+
+@container training-catalog (width >= 32em) {
+  .training-module-grid {
+    --training-card-basis: calc((100% - 1rem) / 2);
+  }
+}
+
+@container training-catalog (width >= 49em) {
+  .training-module-grid[data-training-category="spatial"],
+  .training-module-grid[data-training-category="speed"] {
+    --training-card-basis: calc((100% - 2rem) / 3);
+  }
+}
+
+@container training-catalog (width >= 58em) {
+  .training-module-grid[data-training-category="memory"] {
+    --training-card-basis: calc((100% - 3rem) / 4);
+  }
+}
+
+/* Skip four columns for the five-card group to avoid a 4 + 1 split. */
+@container training-catalog (width >= 66em) {
+  .training-module-grid[data-training-category="speed"] {
+    --training-card-basis: calc((100% - 4rem) / 5);
+  }
 }
 
 .schulte-board {

@@ -4,13 +4,13 @@
 
 **Demo en vivo (GitHub Pages):** https://homekt.github.io/VisioCortex/
 
-Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para práctica cognitiva y visual con cambio instantáneo entre **Chino tradicional, Inglés, Japonés y Español**. Integra 9 paradigmas clásicos, un modo interactivo de **Auto-Demo** en cada módulo e instalación completa sin conexión, guardando el 100% de registros y preferencias en IndexedDB local.
+Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para práctica cognitiva y visual con cambio instantáneo entre **Chino tradicional, Inglés, Japonés y Español**. Integra 12 tareas cognitivas, un modo interactivo de **Auto-Demo** en cada módulo e instalación completa sin conexión, guardando el 100% de registros y preferencias en IndexedDB local.
 
 ---
 
 ## Características principales y experiencia de uso
 * **Interfaz multilingüe (`繁中 / EN / 日本語 / ES`)**: Cambia de idioma al instante desde la barra superior para toda la navegación, guías científicas, narración de Auto-Demo, estímulos de Stroop y textos integrados de RSVP.
-* **Auto-Demo interactiva en los 9 módulos**: Demostración animada paso a paso con narración en tiempo real, repetición y control con `Esc`, sin escribir datos de prueba en IndexedDB.
+* **Auto-Demo interactiva en los 12 módulos**: Demostración animada paso a paso con narración en tiempo real, repetición y control con `Esc`, sin escribir datos de prueba en IndexedDB.
 * **Pausar, abandonar y volver en cualquier momento**: Todos los módulos admiten `Esc` para pausar (ocultando estímulos y excluyendo el tiempo de pausa), abandono limpio y retorno al panel.
 * **Guías científicas y analítica en 3 pistas**: Principios cognitivos, marcas personales (PB), gráficos separados por teclado/táctil/ratón y exportación/importación idempotente en JSON y CSV.
 * **Modo oscuro y escalado de fuente**: Alternancia Claro/Oscuro (con paletas adaptativas en MOT y Voronoi) y tamaños de fuente Normal / Grande / XL.
@@ -18,7 +18,7 @@ Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para prácti
 
 ---
 
-## 9 módulos de entrenamiento cognitivo
+## 12 módulos de entrenamiento cognitivo
 
 ### Búsqueda espacial y visual
 1. **Tabla de Schulte**: Cuadrículas 3×3 a 9×9 y 5 **variantes geométricas Voronoi** (círculo, hexágono, octágono, rombo y cuadrado orgánico con 16/25/36/49 celdas y el `1` fijado en el centro).
@@ -29,11 +29,14 @@ Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para prácti
 4. **Prueba de Stroop**: 48 ensayos equilibrados (16 congruentes / 24 incongruentes / 8 neutros) con estímulos multilingües y filtrado de anticipaciones `<150ms`.
 5. **Tarea de Flancos (Eriksen Flanker)**: 60 ensayos equilibrados con destellos sincronizados de 200ms.
 6. **Símbolos y Dígitos (SDMT)**: 12 símbolos geométricos SVG asignados aleatoriamente a dígitos 1–9 (6 ítems de práctica + 90s).
+7. **Responder / esperar**: Pulsa o espera según la señal.
+8. **Cambio de regla con pista**: Alterna paridad y magnitud y observa el coste del cambio.
 
 ### Memoria de trabajo y secuencias
-7. **Dual N-Back**: 8 señales tonales sintetizadas (`C, H, K, L, Q, R, S, T`) combinadas con cuadrícula visual 3×3; 20 ensayos puntuados con crédito parcial.
-8. **Bloques de Corsi**: Diseño asimétrico normalizado de 9 bloques con rotación/volteo aleatorio, modo directo e inverso y regla de 2 fallos.
-9. **Presentación Visual Serial Rápida (RSVP)**: Presentación secuencial centrada (`Intl.Segmenter` para chino y japonés), 9 textos multilingües con cuestionario y modo de texto libre.
+9. **Dual N-Back**: 8 señales tonales sintetizadas (`C, H, K, L, Q, R, S, T`) combinadas con cuadrícula visual 3×3; 20 ensayos puntuados con crédito parcial.
+10. **Bloques de Corsi**: Diseño asimétrico normalizado de 9 bloques con rotación/volteo aleatorio, modo directo e inverso y regla de 2 fallos.
+11. **Presentación Visual Serial Rápida (RSVP)** Lectura secuencial o completa con comprensión de textos y tiempo real de lectura.
+12. **Detección de cambios**: Compara patrones y registra detecciones y falsas alarmas.
 
 ---
 

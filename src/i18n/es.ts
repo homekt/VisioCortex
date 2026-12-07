@@ -1,3 +1,4 @@
+import { practiceLabels } from '../modules/cognitive-practice/copy';
 /**
  * 程式名稱：es.ts
  * 生成日期：2026-12-06
@@ -56,15 +57,18 @@ export const ES_MESSAGES: Messages = {
       memory: 'Memoria de trabajo y secuencias',
     },
     modules: {
+      'change-detection': { label: practiceLabels['es']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['es']['change-detection'][1] },
+      'go-no-go': { label: practiceLabels['es']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['es']['go-no-go'][1] },
+      'task-switch': { label: practiceLabels['es']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['es']['task-switch'][1] },
       schulte: {
         label: '1. Tabla de Schulte',
         shortTag: '5×5',
-        description: 'Practica la amplitud visual periférica, los sacádicos rápidos y la fijación.',
+        description: 'Busca números en orden para practicar la exploración visual.',
       },
       mot: {
         label: '2. Seguimiento múltiple (MOT)',
         shortTag: 'MOT',
-        description: 'Practica el seguimiento visual dinámico y la atención espacial dividida.',
+        description: 'Practica el seguimiento simultáneo de varios objetivos.',
       },
       tmt: {
         label: '3. Trail Making A/B',
@@ -87,19 +91,19 @@ export const ES_MESSAGES: Messages = {
         description: 'Mide el rastreo visual, el emparejamiento asociativo y la velocidad.',
       },
       'dual-n-back': {
-        label: '7. Dual N-Back',
+        label: '9. Dual N-Back',
         shortTag: '2-Back',
         description: 'Actualiza secuencias visuoespaciales y auditivas de forma simultánea.',
       },
       corsi: {
-        label: '8. Bloques de Corsi',
+        label: '10. Bloques de Corsi',
         shortTag: 'Corsi',
         description: 'Evalúa la amplitud de memoria espacial en orden directo e inverso.',
       },
       rsvp: {
-        label: '9. Lectura RSVP',
+        label: '11. Lectura RSVP',
         shortTag: 'WPM',
-        description: 'Presentación visual serial rápida centrada para practicar el ritmo lector.',
+        description: 'Compara la comprensión con texto secuencial y completo.',
       },
     },
     offlineReady: 'Listo sin conexión',
@@ -173,7 +177,7 @@ export const ES_MESSAGES: Messages = {
     quickLaunchHint: 'Inicio rápido (con guía científica)',
     quickLaunchBtn: 'Abrir módulo →',
     studioTitle: 'Estudio de entrenamiento cognitivo',
-    studioSubtitle: '3 dominios · 9 paradigmas estandarizados (con guía e historial)',
+    studioSubtitle: '3 áreas · 12 tareas cognitivas con guía e historial',
     sessionsBest: (count, pb) => `${count} sesiones · Mejor ${pb}`,
     noRecordYet: 'Sin registros aún',
     launchCardBtn: 'Iniciar práctica y guía',
@@ -315,7 +319,7 @@ export const ES_MESSAGES: Messages = {
       legendTarget: (count) => `Halo ámbar: Objetivos (${count})`,
       legendDistractor: (count) => `Azul: Distractores (${count})`,
       legendHint: '· Sigue durante 8s y luego identifica; la escalera simétrica ajusta la velocidad',
-      summarySpeed: 'Media geométrica (últimos 6)',
+      summarySpeed: 'Velocidad de seguimiento estimada',
       summaryAccuracy: 'Tasa de acierto perfecto',
       summaryInput: 'Dispositivo de entrada',
       summaryFinalSpeed: 'Velocidad final',
@@ -432,7 +436,7 @@ export const ES_MESSAGES: Messages = {
     },
     dualNBack: {
       sectionAria: 'Práctica de Dual N-Back',
-      controlTitle: '7. Dual N-Back',
+      controlTitle: '9. Dual N-Back',
       nSelectAria: 'Nivel N',
       paceAria: 'Ritmo de estímulos',
       paceStandard: 'Estándar 2500ms',
@@ -472,7 +476,7 @@ export const ES_MESSAGES: Messages = {
     },
     corsi: {
       sectionAria: 'Prueba de Bloques de Corsi',
-      controlTitle: '8. Bloques de Corsi',
+      controlTitle: '10. Bloques de Corsi',
       badgeForward: 'Orden directo',
       badgeBackward: 'Orden inverso',
       directionAria: 'Dirección de Corsi',
@@ -509,15 +513,15 @@ export const ES_MESSAGES: Messages = {
     },
     rsvp: {
       sectionAria: 'Lectura rápida RSVP',
-      controlTitle: '9. Lectura RSVP',
+      controlTitle: '11. Lectura RSVP',
       startBtn: 'Iniciar lectura',
       statusProgress: 'Progreso',
       statusQuiz: 'Cuestionario',
       statusSpeed: 'Velocidad',
-      sourceBuiltin: 'Textos integrados (9)',
+      sourceBuiltin: 'Biblioteca de lectura',
       sourceCustom: 'Pegar / Subir texto',
-      speedLabel: (wpm) => `Velocidad: ${wpm} WPM`,
-      passageSelectAria: 'Seleccionar texto integrado',
+      speedLabel: (wpm) => `Ritmo programado: ${wpm} WPM`,
+      passageSelectAria: 'Seleccionar texto de lectura',
       langTag: {
         'zh-TW': '繁中',
         en: 'EN',
@@ -535,11 +539,11 @@ export const ES_MESSAGES: Messages = {
       demoProgress: (idx, total) => `Demo ${idx} / ${total} · Centrado`,
       demoQuizTitle: 'Vista previa del cuestionario (Pregunta 1)',
       demoCorrectBadge: '✓ Correcto',
-      summarySpeed: 'Velocidad de lectura',
+      summarySpeed: 'Ritmo programado',
       summaryAccuracy: 'Precisión en cuestionario',
       summaryTokens: 'Total de palabras',
       summaryMode: 'Modo',
-      summaryModeQuiz: 'Cuestionario integrado',
+      summaryModeQuiz: 'Cuestionario de comprensión',
       summaryModeCustom: 'Texto libre (sin cuestionario)',
       demoIntro: (wpm) =>
         `Mantén la mirada centrada mientras las palabras aparecen secuencialmente a ${wpm} WPM`,

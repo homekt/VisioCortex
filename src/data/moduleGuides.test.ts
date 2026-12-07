@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { ModuleId, SessionRecord } from '../core/types';
 import { computePersonalBest, formatSessionMetric, MODULE_GUIDES } from './moduleGuides';
 
-const ALL_MODULES: readonly ModuleId[] = [
+const ALL_MODULES = [
   'schulte',
   'mot',
   'tmt',
@@ -19,7 +19,7 @@ const ALL_MODULES: readonly ModuleId[] = [
   'dual-n-back',
   'corsi',
   'rsvp',
-];
+] as const;
 
 function makeSession(
   moduleId: ModuleId,
@@ -82,5 +82,16 @@ describe('moduleGuides & personal best helpers', () => {
 
     expect(computePersonalBest('stroop', [makeSession('stroop', Number.NaN)])).toBeNull();
     expect(computePersonalBest('corsi', [])).toBeNull();
+  });
+
+  it('uses comprehension for RSVP ranking while retaining legacy playback records', () => {
+    const legacyFast = { ...makeSession('rsvp', 900), primaryMetricName: 'wpm', accuracy: null };
+    const legacyQuiz = { ...makeSession('rsvp', 350), primaryMetricName: 'wpm', accuracy: 2 / 3 };
+    const currentQuiz = { ...makeSession('rsvp', 1), primaryMetricName: 'comprehensionAccuracy' };
+
+    expect(formatSessionMetric(legacyFast)).toBe('900 WPM · —');
+    expect(formatSessionMetric(legacyQuiz)).toBe('67%');
+    expect(computePersonalBest('rsvp', [legacyFast])).toBeNull();
+    expect(computePersonalBest('rsvp', [legacyFast, legacyQuiz, currentQuiz])).toBe(currentQuiz);
   });
 });

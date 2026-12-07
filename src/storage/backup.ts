@@ -27,6 +27,9 @@ const VALID_MODULE_IDS = new Set<ModuleId>([
   'stroop',
   'flanker',
   'sdmt',
+  'change-detection',
+  'go-no-go',
+  'task-switch',
 ]);
 
 const VALID_INPUT_DEVICES = new Set<InputDevice>(['keyboard', 'touch', 'mouse']);

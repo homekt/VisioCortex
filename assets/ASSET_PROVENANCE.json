@@ -140,15 +140,27 @@
     },
     {
       "path": "src/modules/rsvp/engine.ts",
-      "gitBlob": "9fff33cf52a4779a654bcedbd8bd8f177bf5f353",
-      "sha256": "8a01c001581fe7465f6ee7218a1bfc7786226e4ceb2185450ab38a70ae1d724a",
-      "sizeBytes": 14216,
+      "gitBlob": "64b4728240b4bd844bc2184d264afcd0bc54b86f",
+      "sha256": "37bf860163fa1edeae7171266e8073fcda044bdcd5e61282810c99a595475c5e",
+      "sizeBytes": 14288,
       "format": "TypeScript",
       "source": "Center-aligned RSVP tokenizer and nine built-in passages across zh-TW, en, ja and es (ORP removed on 2026-12-06)",
       "author": "Repository commits ddcd26e / f7f6b9e / fe8311d",
       "license": "Apache-2.0 (project license)",
       "commercialRedistribution": "ALLOWED (under Apache-2.0)",
-      "verifiedDate": "2026-12-06"
+      "verifiedDate": "2026-12-07"
+    },
+    {
+      "path": "src/modules/rsvp/extraPassages.ts",
+      "gitBlob": "8091a99ff97d0c7a883822dd5c0d263578f13aab",
+      "sha256": "bf162ba17805c967ab4327794b028d2e3e4e57463c4ed74121fd9ecb809c3698",
+      "sizeBytes": 9254,
+      "format": "TypeScript",
+      "source": "Eight original practice passages and comprehension question sets in zh-TW, en, ja and es",
+      "author": "Codex for VisioCortex",
+      "license": "Apache-2.0 (project license)",
+      "commercialRedistribution": "ALLOWED (under Apache-2.0)",
+      "verifiedDate": "2026-12-07"
     },
     {
       "path": "src/modules/sdmt/View.tsx",
@@ -164,11 +176,11 @@
     },
     {
       "path": "public/icons/training-modules.svg",
-      "gitBlob": "22250b73ae1e38955dd1ea79c79008b8191c1635",
-      "sha256": "9c33ec9c5647141f65658a21995374cd21185c621fa72aa967f4d375e4dfebd6",
-      "sizeBytes": 1585,
+      "gitBlob": "02adcdd96172641eec6f19520c3194ac0dd6dde4",
+      "sha256": "c75e592bd2199577c3f894862d5b410af1e7ccccb7e5d0bf5329b94d8b17bd6c",
+      "sizeBytes": 2052,
       "format": "SVG",
-      "source": "Nine original training-module interface glyphs authored for VisioCortex",
+      "source": "Twelve original training-module interface glyphs authored for VisioCortex",
       "author": "VisioCortex contributors",
       "license": "Apache-2.0 (project license)",
       "commercialRedistribution": "ALLOWED (under Apache-2.0)",

@@ -1,3 +1,4 @@
+import { practiceLabels } from '../modules/cognitive-practice/copy';
 /**
  * 程式名稱：en.ts
  * 生成日期：2026-12-05
@@ -57,15 +58,18 @@ export const EN_MESSAGES: Messages = {
       memory: 'Working Memory & Sequence',
     },
     modules: {
+      'change-detection': { label: practiceLabels['en']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['en']['change-detection'][1] },
+      'go-no-go': { label: practiceLabels['en']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['en']['go-no-go'][1] },
+      'task-switch': { label: practiceLabels['en']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['en']['task-switch'][1] },
       schulte: {
         label: '1. Schulte Table',
         shortTag: '5×5',
-        description: 'Train peripheral visual span, rapid saccades, and sustained attention.',
+        description: 'Find numbers in order to practice visual scanning.',
       },
       mot: {
         label: '2. Multi-Object Tracking',
         shortTag: 'MOT',
-        description: 'Strengthen dynamic visual tracking and divided spatial attention.',
+        description: 'Practice tracking several moving targets at once.',
       },
       tmt: {
         label: '3. Trail Making A/B',
@@ -88,19 +92,19 @@ export const EN_MESSAGES: Messages = {
         description: 'Measure visual scanning, associative pairing, and processing speed.',
       },
       'dual-n-back': {
-        label: '7. Dual N-Back',
+        label: '9. Dual N-Back',
         shortTag: '2-Back',
         description: 'Update visuospatial and auditory sequences simultaneously.',
       },
       corsi: {
-        label: '8. Corsi Block',
+        label: '10. Corsi Block',
         shortTag: 'Corsi',
         description: 'Evaluate forward and backward spatial working memory span.',
       },
       rsvp: {
-        label: '9. RSVP Speed Reader',
+        label: '11. RSVP Reading',
         shortTag: 'WPM',
-        description: 'Rapid serial visual presentation to reduce subvocalization and boost WPM.',
+        description: 'Compare comprehension in paced and full-text reading.',
       },
     },
     offlineReady: 'Offline Ready',
@@ -172,7 +176,7 @@ export const EN_MESSAGES: Messages = {
     quickLaunchHint: 'Quick Launch (with Science & Guide)',
     quickLaunchBtn: 'Launch Module →',
     studioTitle: 'Cognitive Training Studio',
-    studioSubtitle: '3 Domains · 9 Standardized Paradigms (with Guides & History)',
+    studioSubtitle: '3 domains · 12 cognitive tasks with guides and history',
     sessionsBest: (count, pb) => `${count} runs · Best ${pb}`,
     noRecordYet: 'No records yet',
     launchCardBtn: 'Start Training & Guide',
@@ -314,7 +318,7 @@ export const EN_MESSAGES: Messages = {
       legendTarget: (count) => `Amber halo: Targets (${count})`,
       legendDistractor: (count) => `Blue: Distractors (${count})`,
       legendHint: '· Track for 8s then identify; symmetric staircase adapts speed',
-      summarySpeed: 'Last-6 Geometric Mean Speed',
+      summarySpeed: 'Session tracking speed estimate',
       summaryAccuracy: 'Perfect-Trial Rate',
       summaryInput: 'Input Profile',
       summaryFinalSpeed: 'Final Staircase Speed',
@@ -431,7 +435,7 @@ export const EN_MESSAGES: Messages = {
     },
     dualNBack: {
       sectionAria: 'Dual N-Back Training',
-      controlTitle: '7. Dual N-Back',
+      controlTitle: '9. Dual N-Back',
       nSelectAria: 'N Level',
       paceAria: 'Stimulus Pace',
       paceStandard: 'Standard 2500ms',
@@ -471,7 +475,7 @@ export const EN_MESSAGES: Messages = {
     },
     corsi: {
       sectionAria: 'Corsi Block-Tapping Test',
-      controlTitle: '8. Corsi Block',
+      controlTitle: '10. Corsi Block',
       badgeForward: 'Forward Span',
       badgeBackward: 'Backward Span',
       directionAria: 'Corsi Direction',
@@ -508,15 +512,15 @@ export const EN_MESSAGES: Messages = {
     },
     rsvp: {
       sectionAria: 'RSVP Speed Reading',
-      controlTitle: '9. RSVP Speed Reader',
+      controlTitle: '11. RSVP Reading',
       startBtn: 'Start Reading',
       statusProgress: 'Progress',
       statusQuiz: 'Quiz',
       statusSpeed: 'Speed',
-      sourceBuiltin: 'Built-in Passages (9)',
+      sourceBuiltin: 'Reading library',
       sourceCustom: 'Paste / Upload Text',
-      speedLabel: (wpm) => `Speed: ${wpm} WPM`,
-      passageSelectAria: 'Select built-in passage',
+      speedLabel: (wpm) => `Playback setting: ${wpm} WPM`,
+      passageSelectAria: 'Select reading passage',
       langTag: {
         'zh-TW': '繁中',
         en: 'EN',
@@ -533,11 +537,11 @@ export const EN_MESSAGES: Messages = {
       demoProgress: (idx, total) => `Demo ${idx} / ${total} · Center-aligned`,
       demoQuizTitle: 'Quiz Preview (Question 1)',
       demoCorrectBadge: '✓ Correct',
-      summarySpeed: 'Reading Speed',
+      summarySpeed: 'Playback setting',
       summaryAccuracy: 'Quiz Accuracy',
       summaryTokens: 'Token Count',
       summaryMode: 'Mode',
-      summaryModeQuiz: 'Built-in Quiz',
+      summaryModeQuiz: 'Comprehension quiz',
       summaryModeCustom: 'Custom Text (No Quiz)',
       demoIntro: (wpm) =>
         `Keep your gaze centered while words flash sequentially at ${wpm} WPM (reduces eye saccades)`,

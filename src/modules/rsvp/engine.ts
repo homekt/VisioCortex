@@ -5,6 +5,8 @@
  * 程式用途：實作 RSVP 速讀標準置中切分、標點延時倍數、內建多語測驗題庫與可空正確率邏輯
  */
 
+import { EXTRA_PASSAGES } from './extraPassages';
+
 export interface RsvpToken {
   text: string;
   durationMultiplier: number;
@@ -309,6 +311,7 @@ export const ALL_BUILTIN_PASSAGES: readonly RsvpPassage[] = [
   ...BUILTIN_PASSAGES,
   ...JAPANESE_BUILTIN_PASSAGES,
   ...SPANISH_BUILTIN_PASSAGES,
+  ...EXTRA_PASSAGES,
 ];
 
 export function computeDurationMultiplier(tokenText: string): number {

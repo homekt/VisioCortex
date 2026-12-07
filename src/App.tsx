@@ -8,6 +8,7 @@
 import React, { Suspense, lazy, useCallback, useRef, useState } from 'react';
 import type { ModuleId, SessionPhase } from './core/types';
 import { I18nProvider, useI18n } from './i18n/context';
+import { isPracticeId } from './modules/cognitive-practice/engine';
 import { Dashboard } from './ui/Dashboard';
 import { Layout, type ActiveRoute } from './ui/Layout';
 
@@ -38,6 +39,8 @@ const CorsiView = lazy(() =>
 const RsvpView = lazy(() =>
   import('./modules/rsvp/View').then((m) => ({ default: m.RsvpView })),
 );
+
+const CognitivePractice = lazy(() => import('./modules/cognitive-practice/View'));
 
 const AppShell: React.FC = () => {
   const { t } = useI18n();
@@ -89,6 +92,10 @@ const AppShell: React.FC = () => {
           <div role="status" className="p-10 text-center text-sm text-[#43474e]">{t.common.loadingModule}</div>
         }
       >
+        {isPracticeId(route) && (
+          <CognitivePractice key={route} id={route} onPhaseChange={setSessionPhase}
+            onSessionSaved={handleSessionSaved} onReturnHome={handleReturnHome} />
+        )}
         {route === 'dashboard' && (
           <Dashboard
             refreshSignal={refreshSignal}

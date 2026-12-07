@@ -892,6 +892,10 @@ export const MotView: React.FC<MotViewProps> = ({
                 accent: 'success',
               },
               {
+                label: mm.badge(Number(lastSummary.metadata.totalBalls), Number(lastSummary.metadata.targetCount)),
+                value: `${lastSummary.trials.filter((trial) => trial.isCorrect).length} / ${lastSummary.trials.length}`,
+              },
+              {
                 label: mm.summaryInput,
                 value: lastSummary.inputProfile,
               },
