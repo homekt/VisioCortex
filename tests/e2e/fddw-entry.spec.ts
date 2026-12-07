@@ -158,6 +158,10 @@ test('the wide toolbar shares one row and nine module cards have meaningful glyp
   expect(await icons.evaluateAll((items) => new Set(
     items.map((item) => item.querySelector('svg')?.innerHTML),
   ).size)).toBe(9);
+  await expect.poll(() => icons.evaluateAll((items) => items.every((item) => {
+    const glyph = item.querySelector('use');
+    return glyph !== null && glyph.getBBox().width > 5;
+  }))).toBe(true);
 
   await page.getByTestId('btn-theme-toggle').click();
   await expect(page.locator('html')).toHaveClass(/dark/);
