@@ -20,7 +20,6 @@ export const ES_MESSAGES: Messages = {
     reviewProgress: "Ver progreso e historial",
     empty: "Aún no hay registros de entrenamiento",
     resetFilter: "Mostrar todos los registros",
-    settings: "Configuración",
   },
   common: {
     brandTitle: 'Entrenador Cognitivo y Visual',
@@ -37,6 +36,8 @@ export const ES_MESSAGES: Messages = {
     replayDemo: 'Repetir',
     demoPlayingBadge: 'Demo automática en curso',
     demoDoneBadge: 'Demo completada',
+    demoWatchHint: "Sigue las marcas y las indicaciones de cada paso. No tienes que responder. Pulsa Esc o Detener demostración para salir.",
+    demoFinishedHint: "Repite la demostración para revisar los pasos. Para empezar a entrenar, selecciona Detener demostración.",
     demoHeaderBadge: 'Modo demo (sin puntuación)',
     loadingModule: 'Cargando módulo...',
     close: 'Cerrar',
@@ -105,8 +106,8 @@ export const ES_MESSAGES: Messages = {
     offlineSyncing: 'Sincronizando caché...',
     focusMode: 'Modo enfoque',
     showSidebar: 'Mostrar menú',
-    themeLight: 'Claro',
-    themeDark: 'Oscuro',
+    themeLight: 'Cambiar al modo diurno',
+    themeDark: 'Cambiar al modo nocturno',
     fontLabel: 'Fuente',
     fontGroupAria: 'Tamaño de fuente del menú y guía',
     fontScales: {

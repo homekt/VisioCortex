@@ -11,6 +11,7 @@ test('keyboard demo, start, abandon and return preserve the dashboard entry', as
   await demo.focus();
   await page.keyboard.press('Space');
   await expect(page.getByTestId('auto-demo-banner')).toBeVisible();
+  await expect(page.getByTestId('auto-demo-instructions')).toContainText('展示時不用作答');
   await expect(page.getByTestId('btn-stop-demo-bar')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('auto-demo-banner')).toHaveCount(0);
@@ -53,8 +54,7 @@ test('settings and the primary action are reachable at narrow width across four 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const settings = page.getByTestId('ui-settings');
-  await settings.press('Enter');
+  await expect(page.getByTestId('ui-preferences')).toBeVisible();
   await page.getByTestId('btn-theme-toggle').click();
   await page.getByTestId('font-scale-xlarge').click();
   for (const locale of ['en', 'ja', 'es', 'zh-TW']) {
@@ -62,11 +62,36 @@ test('settings and the primary action are reachable at narrow width across four 
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   }
-  await page.keyboard.press('Escape');
-  await expect(settings).toBeFocused();
   await expect(page.locator('#launch-schulte-primary')).toBeInViewport();
   await page.locator('#launch-schulte-primary').click();
   const start = page.getByTestId('schulte-start');
   await expect(start).toBeInViewport();
   await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'xlarge');
+});
+
+test('preferences and a 9×9 board reflow when the same browser viewport changes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('#launch-schulte-primary').click();
+  await page.getByTestId('schulte-variant').selectOption('grid_9x9');
+  const grid = page.getByTestId('schulte-grid');
+  for (const viewport of [
+    { width: 320, height: 720 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 844, height: 390 },
+    { width: 1024, height: 768 },
+    { width: 1920, height: 1080 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(page.getByTestId('lang-zh-TW')).toBeVisible();
+    await expect(page.getByTestId('btn-theme-toggle')).toBeVisible();
+    await expect(page.getByTestId('font-scale-xlarge')).toBeVisible();
+    const box = await grid.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(Math.abs(box!.height - box!.width)).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  }
 });

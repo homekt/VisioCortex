@@ -31,10 +31,9 @@ export const AutoDemoBanner: React.FC<AutoDemoBannerProps> = ({
   return (
     <div
       data-testid="auto-demo-banner"
-      role="status"
-      className="rounded-2xl border border-[#43655a]/40 bg-[#eef7f4] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs"
+      className="rounded-2xl border border-[#43655a]/40 bg-[#eef7f4] p-3 sm:p-4 grid gap-3 shadow-xs"
     >
-      <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#c5ebdd]/80 text-[#002019] text-xs font-bold shrink-0">
           {isFinished ? (
             <span aria-hidden="true">✓</span>
@@ -50,16 +49,16 @@ export const AutoDemoBanner: React.FC<AutoDemoBannerProps> = ({
           </span>
         )}
 
-        <p
-          data-testid="auto-demo-caption"
-          aria-live="polite"
-          className="text-xs sm:text-sm font-medium text-[#191c1e] leading-relaxed"
-        >
-          {caption}
-        </p>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 ml-auto">
+      <p data-testid="auto-demo-caption" role="status" className="text-sm sm:text-base font-semibold text-[#191c1e] leading-relaxed break-words">
+        {caption}
+      </p>
+      <p data-testid="auto-demo-instructions" className="text-sm leading-relaxed text-[#43474e]">
+        {isFinished ? t.common.demoFinishedHint : t.common.demoWatchHint}
+      </p>
+
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           data-testid="btn-demo-replay"

@@ -625,8 +625,10 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
 
         {(phase === 'RUNNING' || phase === 'IDLE') && parsed.mode === 'grid' && (
           <div className="space-y-4">
+            <div className="schulte-board">
             <div
-              className={`grid ${GRID_COLS_CLASS[parsed.size] ?? 'grid-cols-5'} gap-2 sm:gap-2.5 max-w-lg mx-auto select-none`}
+              data-testid="schulte-grid"
+              className={`schulte-board-grid grid ${GRID_COLS_CLASS[parsed.size] ?? 'grid-cols-5'} select-none`}
             >
               {(phase === 'IDLE' && demoState === 'idle'
                 ? Array.from({ length: parsed.size * parsed.size }, (_, i) => i + 1)
@@ -648,7 +650,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                     onPointerDown={(e) => {
                       void handleCellPointerDown(num, e);
                     }}
-                    className={`btn-tactile aspect-square min-h-12 rounded-xl border font-bold tabular-nums text-base sm:text-xl flex items-center justify-center ${
+                    className={`btn-tactile schulte-board-cell aspect-square border font-bold tabular-nums flex items-center justify-center ${
                       isWrong
                         ? 'animate-cell-error bg-[#ba1a1a] text-white border-[#ba1a1a]'
                         : isDemoTarget
@@ -665,6 +667,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                 );
               })}
             </div>
+            </div>
             <p className="text-center text-xs text-[#74777f]">
               {phase === 'IDLE'
                 ? ms.idleGridHint(totalCount)
@@ -674,7 +677,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         )}
 
         {(phase === 'RUNNING' || phase === 'IDLE') && parsed.mode === 'voronoi' && (
-          <div className="max-w-lg mx-auto select-none space-y-3">
+          <div className="schulte-board select-none space-y-3">
             <svg
               viewBox="-262 -262 524 524"
               className="w-full h-auto block"

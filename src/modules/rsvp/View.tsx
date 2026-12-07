@@ -7,7 +7,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FrameClock } from '../../core/clock';
-import { DemoScheduler } from '../../core/demoRunner';
+import { DEMO_TIME_SCALE, DemoScheduler } from '../../core/demoRunner';
 import { classifyPointerEvent, computeInputProfile, InputTracker } from '../../core/input';
 import { SessionStateMachine } from '../../core/stateMachine';
 import type { SessionPhase, SessionRecord, TrialRecord } from '../../core/types';
@@ -268,7 +268,7 @@ export const RsvpView: React.FC<RsvpViewProps> = ({
     setDemoTokenIdx(0);
     setDemoQuizStage('reading');
     setDemoStepLabel(`1 / ${slice.length}`);
-    setDemoCaption(mr.demoIntro(demoWpm));
+    setDemoCaption(mr.demoIntro(Math.round(demoWpm / DEMO_TIME_SCALE)));
 
     let elapsed = 0;
     slice.forEach((tok, idx) => {

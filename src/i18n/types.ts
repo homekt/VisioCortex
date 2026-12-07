@@ -22,7 +22,6 @@ export interface Messages {
     reviewProgress: string;
     empty: string;
     resetFilter: string;
-    settings: string;
   };
   readonly common: {
     readonly brandTitle: string;
@@ -39,6 +38,8 @@ export interface Messages {
     readonly replayDemo: string;
     readonly demoPlayingBadge: string;
     readonly demoDoneBadge: string;
+    readonly demoWatchHint: string;
+    readonly demoFinishedHint: string;
     readonly demoHeaderBadge: string;
     readonly loadingModule: string;
     readonly close: string;

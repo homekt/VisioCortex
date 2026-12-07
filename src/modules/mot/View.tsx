@@ -7,7 +7,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FrameClock } from '../../core/clock';
-import { DemoScheduler } from '../../core/demoRunner';
+import { DEMO_TIME_SCALE, DemoScheduler } from '../../core/demoRunner';
 import { classifyPointerEvent, computeInputProfile, InputTracker } from '../../core/input';
 import { SessionStateMachine } from '../../core/stateMachine';
 import type { InputDevice, SessionPhase, SessionRecord } from '../../core/types';
@@ -400,11 +400,11 @@ export const MotView: React.FC<MotViewProps> = ({
 
       const moveStart = performance.now();
       let lastTs = moveStart;
-      const moveDuration = 3800;
+      const moveDuration = 3800 * DEMO_TIME_SCALE;
 
       const stepDemoMove = (now: number): void => {
         if (!scheduler.isActive(token)) return;
-        const dt = (now - lastTs) / 1000;
+        const dt = (now - lastTs) / (1000 * DEMO_TIME_SCALE);
         lastTs = now;
         stepMotPhysics(ballsRef.current, dt);
         drawScene(now);

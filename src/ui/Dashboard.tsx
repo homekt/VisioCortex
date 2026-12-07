@@ -275,7 +275,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           return (
             <div key={cat} className="space-y-2.5">
               <div className="text-xs font-bold text-[#43474e] tracking-wide">{domainTitle}</div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="training-module-grid">
                 {items.map((item) => {
                   const modSessions = sessions.filter((s) => s.moduleId === item.id);
                   const pb = computePersonalBest(item.id, modSessions);

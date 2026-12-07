@@ -29,7 +29,6 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
     await expect(
       page.locator('[data-testid="offline-badge"][data-offline-ready="true"]'),
     ).toBeVisible({ timeout: 30_000 });
-    await page.getByTestId('ui-settings').click();
     await page.getByTestId('btn-theme-toggle').click();
     await expect(page.locator('html')).toHaveClass(/dark/);
 
@@ -62,7 +61,6 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
 
     // 2. Switch to English
     await page.getByTestId('lang-en').click();
-    await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'Personal Cognitive Dashboard' })).toBeVisible();
 
@@ -87,10 +85,8 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
     // Restore desktop viewport
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    // 3. Switch to Japanese via settings
-    await page.getByTestId('ui-settings').click();
+    // 3. Switch to Japanese through the visible language buttons
     await page.getByTestId('lang-ja').click();
-    await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     await expect(page.getByRole('heading', { name: /ストループ検査/ })).toBeVisible();
     await expect(page.getByTestId('module-guide-card')).toContainText(
@@ -115,9 +111,7 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
 
     // 4. Switch to Spanish and verify RSVP, mobile overflow, and reload persistence
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.getByTestId('ui-settings').click();
     await page.getByTestId('lang-es').click();
-    await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByLabel('Seleccionar texto integrado')).toContainText(
       'Atención y memoria de trabajo en la práctica diaria',

@@ -66,9 +66,6 @@ test.describe('MOT Graphics & All-Module Auto-Demo', () => {
     expect(lightSnapshot!.distinctCount).toBeGreaterThanOrEqual(3);
 
     // Toggle Dark Mode and verify MOT canvas repaints with dark background
-    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
-      await page.getByTestId('ui-settings').click();
-    }
     await page.getByTestId('btn-theme-toggle').click();
     await page.waitForTimeout(150);
 
@@ -80,9 +77,6 @@ test.describe('MOT Graphics & All-Module Auto-Demo', () => {
     expect(darkSnapshot!.cornerRgb[2]).toBeLessThan(60);
 
     // Toggle back to Light Mode
-    if (await page.getByTestId('ui-settings').evaluate((trigger) => !(trigger.parentElement as HTMLDetailsElement).open)) {
-      await page.getByTestId('ui-settings').click();
-    }
     await page.getByTestId('btn-theme-toggle').click();
     await page.waitForTimeout(150);
 

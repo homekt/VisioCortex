@@ -150,20 +150,16 @@ export const Layout: React.FC<LayoutProps> = ({
   const [pendingUpdate, setPendingUpdate] = useState(false);
   const [manualDistractionFree, setManualDistractionFree] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [legalModalOpen, setLegalModalOpen] = useState(false);
-  const settingsRef = useRef<HTMLDetailsElement>(null);
-  const settingsTrigger = useRef<HTMLElement>(null);
-
   useEffect(() => {
-    const closeOutside = (event: PointerEvent) => {
-      const settings = settingsRef.current;
-      if (settings?.open && event.target instanceof Node && !settings.contains(event.target)) {
-        settings.open = false;
-      }
+    const wide = window.matchMedia('(min-width: 64rem)');
+    const closeDrawer = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false);
     };
-    document.addEventListener('pointerdown', closeOutside);
-    return () => document.removeEventListener('pointerdown', closeOutside);
+    wide.addEventListener('change', closeDrawer);
+    return () => wide.removeEventListener('change', closeDrawer);
   }, []);
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const legalNoticeTrigger = useRef<HTMLButtonElement>(null);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => readInitialThemeMode());
   const [fontScale, setFontScale] = useState<UiFontScale>(() => readInitialFontScale());
 
@@ -298,7 +294,6 @@ export const Layout: React.FC<LayoutProps> = ({
   };
 
   const handleSelect = (route: ActiveRoute): void => {
-    if (settingsRef.current) settingsRef.current.open = false;
     setMobileMenuOpen(false);
     onSelectRoute(route);
   };
@@ -341,16 +336,16 @@ export const Layout: React.FC<LayoutProps> = ({
   );
 
   return (
-    <div className="min-h-screen flex bg-studio-canvas text-[#191c1e]">
+    <div className="min-h-dvh flex bg-studio-canvas text-[#191c1e]">
       {/* Left Precision Navigation Rail (Desktop) + Mobile Drawer */}
       {!hideChrome && (
         <aside
           id="side-nav-rail"
           className={`${
             mobileMenuOpen
-              ? 'fixed inset-y-0 left-0 z-50 flex w-72 shadow-studio-lg'
+              ? 'fixed inset-y-0 left-0 z-50 flex w-[min(18rem,100vw)] shadow-studio-lg'
               : 'hidden'
-          } lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-64 shrink-0 flex-col justify-between border-r border-[#c4c6cf]/60 bg-studio-low px-3 py-5`}
+          } lg:flex lg:sticky lg:top-0 lg:h-dvh lg:w-[clamp(12rem,18vw,17rem)] shrink-0 flex-col justify-between border-r border-[#c4c6cf]/60 bg-studio-low px-3 py-5`}
         >
           <div className="flex flex-col gap-3 overflow-y-auto pr-1">
             <div className="flex items-center justify-between gap-2 px-2 pb-2">
@@ -431,9 +426,9 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {!hideChrome && (
-          <header className="sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-4 sm:px-6 py-2.5">
+          <header className="lg:sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-3 sm:px-5 py-2">
             <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 lg:hidden">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
@@ -447,125 +442,17 @@ export const Layout: React.FC<LayoutProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 ml-auto flex-wrap justify-end">
-                <details
-                  ref={settingsRef}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'Escape' || !e.currentTarget.open) return;
-                    e.stopPropagation();
-                    e.currentTarget.open = false;
-                    settingsTrigger.current?.focus();
-                  }}
-                >
-                  <summary ref={settingsTrigger} data-testid="ui-settings" className="btn-tactile min-h-12 cursor-pointer rounded-xl border border-[#c4c6cf]/80 bg-white px-3.5 py-3 text-sm font-semibold text-[#191c1e]">
-                    {t.pilot.settings}
-                  </summary>
-                  <div className="absolute right-4 top-full z-40 w-[min(23rem,calc(100vw-2rem))] space-y-3 rounded-xl border border-[#c4c6cf]/80 bg-white p-4 shadow-studio-lg">
-                {/* Language Switcher */}
-                <div
-                  role="group"
-                  aria-label={t.nav.langGroupAria}
-                  className="flex flex-wrap items-center rounded-xl bg-white border border-[#43655a]/45 p-1 gap-1"
-                >
-                  <span className="px-1.5 text-[11px] font-semibold text-[#43655a] inline-flex items-center gap-1">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      className="w-3.5 h-3.5 shrink-0"
-                    >
-                      <circle cx={10} cy={10} r={7.5} stroke="currentColor" strokeWidth={1.6} />
-                      <ellipse cx={10} cy={10} rx={3.5} ry={7.5} stroke="currentColor" strokeWidth={1.4} />
-                      <line x1={2.5} y1={10} x2={17.5} y2={10} stroke="currentColor" strokeWidth={1.4} />
-                    </svg>
-                    <span className="hidden sm:inline">{t.nav.langLabel}</span>
-                  </span>
-                  {LOCALE_OPTIONS.map((opt) => {
-                    const active = locale === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        data-testid={`lang-${opt.id}`}
-                        aria-pressed={active}
-                        onClick={() => setLocale(opt.id)}
-                        className={`min-h-10 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
-                          active
-                            ? 'bg-brand-primary text-white'
-                            : 'text-[#43474e] hover:bg-[#f2f4f7]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Font Size Selector for Menus & Explanations */}
-                <div
-                  role="group"
-                  aria-label={t.nav.fontGroupAria}
-                  className="flex flex-wrap items-center rounded-xl bg-white border border-[#c4c6cf]/80 p-1 gap-1"
-                >
-                  <span className="px-2 text-[11px] font-semibold text-[#74777f] hidden sm:inline">
-                    {t.nav.fontLabel}
-                  </span>
-                  {FONT_SCALE_OPTIONS.map((opt) => {
-                    const active = fontScale === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        data-testid={`font-scale-${opt.id}`}
-                        aria-pressed={active}
-                        onClick={() => handleChangeFontScale(opt.id)}
-                        className={`min-h-10 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
-                          active
-                            ? 'bg-brand-primary text-white'
-                            : 'text-[#43474e] hover:bg-[#f2f4f7]'
-                        }`}
-                      >
-                        {t.nav.fontScales[opt.id]}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Dark Mode Toggle */}
-                <button
-                  type="button"
-                  data-testid="btn-theme-toggle"
-                  aria-pressed={themeMode === 'dark'}
-                  onClick={handleToggleTheme}
-                  className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e] inline-flex items-center gap-1.5"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 shrink-0">
-                    {themeMode === 'dark' ? (
-                      <path
-                        fillRule="evenodd"
-                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 2.22a1 1 0 011.415 0l.708.707a1 1 0 01-1.414 1.415l-.708-.708a1 1 0 010-1.414zM17 9a1 1 0 100 2h1a1 1 0 100-2h-1zM4.343 4.343a1 1 0 011.414 0l.707.707A1 1 0 015.05 6.464l-.707-.707a1 1 0 010-1.414zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm8 4a4 4 0 100-8 4 4 0 000 8z"
-                        clipRule="evenodd"
-                      />
-                    ) : (
-                      <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                    )}
-                  </svg>
-                  <span>{themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}</span>
-                </button>
-
+              <div className="flex min-w-0 items-center gap-x-2 gap-y-1 flex-wrap lg:ml-auto lg:justify-end">
                 <button
                   type="button"
                   data-testid="btn-about-notice"
-                  onClick={() => {
-                    if (settingsRef.current) settingsRef.current.open = false;
-                    setLegalModalOpen(true);
-                  }}
+                  ref={legalNoticeTrigger}
+                  onClick={() => setLegalModalOpen(true)}
                   className="btn-tactile min-h-12 px-3.5 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e]"
                 >
                   {t.nav.aboutNoticeBtn}
                 </button>
-                  </div>
-                </details>
+
 
                 <span
                   data-testid="offline-badge"
@@ -595,6 +482,88 @@ export const Layout: React.FC<LayoutProps> = ({
                 </button>
               </div>
             </div>
+            <div data-testid="ui-preferences" className="preference-bar max-w-6xl mx-auto">
+                {/* Language Switcher */}
+                <div
+                  role="group"
+                  aria-label={t.nav.langGroupAria}
+                  className="preference-group"
+                >
+                  <span className="text-xs font-semibold text-[#43474e]">{t.nav.langLabel}</span>
+                  {LOCALE_OPTIONS.map((opt) => {
+                    const active = locale === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-testid={`lang-${opt.id}`}
+                        aria-pressed={active}
+                        onClick={() => setLocale(opt.id)}
+                        className={`min-h-10 px-2 sm:px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                          active
+                            ? 'bg-brand-primary text-white'
+                            : 'text-[#43474e] hover:bg-[#f2f4f7]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Font Size Selector for Menus & Explanations */}
+                <div
+                  role="group"
+                  aria-label={t.nav.fontGroupAria}
+                  className="preference-group"
+                >
+                  <span className="text-xs font-semibold text-[#43474e]">
+                    {t.nav.fontLabel}
+                  </span>
+                  {FONT_SCALE_OPTIONS.map((opt) => {
+                    const active = fontScale === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-testid={`font-scale-${opt.id}`}
+                        aria-pressed={active}
+                        onClick={() => handleChangeFontScale(opt.id)}
+                        className={`min-h-10 px-2 sm:px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                          active
+                            ? 'bg-brand-primary text-white'
+                            : 'text-[#43474e] hover:bg-[#f2f4f7]'
+                        }`}
+                      >
+                        {t.nav.fontScales[opt.id]}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Dark Mode Toggle */}
+                <button
+                  type="button"
+                  data-testid="btn-theme-toggle"
+                  aria-label={themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}
+                  aria-pressed={themeMode === 'dark'}
+                  onClick={handleToggleTheme}
+                  className="btn-tactile min-h-10 px-3 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e] inline-flex items-center gap-1.5"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 shrink-0">
+                    {themeMode === 'dark' ? (
+                      <path
+                        fillRule="evenodd"
+                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 2.22a1 1 0 011.415 0l.708.707a1 1 0 01-1.414 1.415l-.708-.708a1 1 0 010-1.414zM17 9a1 1 0 100 2h1a1 1 0 100-2h-1zM4.343 4.343a1 1 0 011.414 0l.707.707A1 1 0 015.05 6.464l-.707-.707a1 1 0 010-1.414zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm8 4a4 4 0 100-8 4 4 0 000 8z"
+                        clipRule="evenodd"
+                      />
+                    ) : (
+                      <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                    )}
+                  </svg>
+                  <span>{themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}</span>
+                </button>
+            </div>
           </header>
         )}
 
@@ -619,12 +588,12 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         )}
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
-          <div className="max-w-6xl mx-auto">{children}</div>
+        <main className="flex-1 min-w-0 p-[clamp(0.75rem,2.2vw,2rem)]">
+          <div className="max-w-[100rem] mx-auto">{children}</div>
         </main>
       </div>
 
-      <LegalNoticeModal open={legalModalOpen} onClose={() => { setLegalModalOpen(false); settingsTrigger.current?.focus(); }} />
+      <LegalNoticeModal open={legalModalOpen} onClose={() => { setLegalModalOpen(false); legalNoticeTrigger.current?.focus(); }} />
     </div>
   );
 };

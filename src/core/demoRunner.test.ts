@@ -31,7 +31,9 @@ describe('demoRunner', () => {
     scheduler.schedule(token1, 200, () => calls.push('run1-early'));
     scheduler.schedule(token1, 500, () => calls.push('run1-late'));
 
-    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(319);
+    expect(calls).toEqual([]);
+    vi.advanceTimersByTime(1);
     expect(calls).toEqual(['run1-early']);
 
     const token2 = scheduler.beginRun();
