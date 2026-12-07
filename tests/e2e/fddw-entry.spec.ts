@@ -110,7 +110,7 @@ test('centers the full demo stage on resize and restores the menu after completi
   const placement = () => {
     return stage.evaluate((stageNode) => {
       const bounds = stageNode.getBoundingClientRect();
-      return [bounds.top, bounds.bottom, bounds.left, bounds.right];
+      return { top: bounds.top, bottom: bounds.bottom, left: bounds.left, right: bounds.right };
     });
   };
 
@@ -118,7 +118,7 @@ test('centers the full demo stage on resize and restores the menu after completi
     await page.setViewportSize(size);
     await expect.poll(async () => {
       const available = await frame.boundingBox();
-      const [top, bottom, left, right] = await placement();
+      const { top, bottom, left, right } = await placement();
       return Boolean(available && top >= available.y - 1 &&
         bottom <= size.height + 1 && left >= 0 && right <= size.width + 1 &&
         Math.abs(left + right - size.width) < 3 &&
