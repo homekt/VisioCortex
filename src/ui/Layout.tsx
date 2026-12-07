@@ -5,7 +5,7 @@
  * 程式用途：實作左側精準導覽欄、深色模式與字型大小切換控制、離線就緒徽章及 SW 安全更新
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import { LETTER_SET } from '../core/audio';
 import {
@@ -160,6 +160,10 @@ export const Layout: React.FC<LayoutProps> = ({
   }, []);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const legalNoticeTrigger = useRef<HTMLButtonElement>(null);
+  const closeLegalNotice = useCallback(() => {
+    setLegalModalOpen(false);
+    legalNoticeTrigger.current?.focus();
+  }, []);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => readInitialThemeMode());
   const [fontScale, setFontScale] = useState<UiFontScale>(() => readInitialFontScale());
 
@@ -592,7 +596,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </main>
       </div>
 
-      <LegalNoticeModal open={legalModalOpen} onClose={() => { setLegalModalOpen(false); legalNoticeTrigger.current?.focus(); }} />
+      <LegalNoticeModal open={legalModalOpen} onClose={closeLegalNotice} />
     </div>
   );
 };
