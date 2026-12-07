@@ -13,7 +13,7 @@ import { SessionStateMachine } from '../../core/stateMachine';
 import type { InputDevice, SessionPhase, SessionRecord, TrialRecord } from '../../core/types';
 import { useI18n } from '../../i18n/context';
 import { db } from '../../storage/db';
-import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { AutoDemoBanner, AutoDemoStage } from '../../ui/AutoDemoBanner';
 import { ModuleInfoAndHistory } from '../../ui/ModuleInfoAndHistory';
 import { PauseOverlay } from '../../ui/PauseOverlay';
 import { SessionControlBar } from '../../ui/SessionControlBar';
@@ -398,7 +398,7 @@ export const StroopView: React.FC<StroopViewProps> = ({
   const currentStim = stimuli[trialIdx];
 
   return (
-    <section aria-label={ms.sectionAria} className="max-w-5xl mx-auto space-y-5">
+    <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} aria-label={ms.sectionAria} className="max-w-5xl mx-auto space-y-5">
       <SessionControlBar
         moduleTitle={ms.controlTitle}
         variantBadge={ms.badge}
@@ -433,7 +433,7 @@ export const StroopView: React.FC<StroopViewProps> = ({
         onStop={stopDemo}
       />
 
-      <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
+      <AutoDemoStage playing={demoState === 'playing'} className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
         <PauseOverlay
           visible={phase === 'PAUSED'}
           moduleTitle={ms.controlTitle}
@@ -540,7 +540,7 @@ export const StroopView: React.FC<StroopViewProps> = ({
             ]}
           />
         )}
-      </div>
+      </AutoDemoStage>
 
       <ModuleInfoAndHistory
         moduleId="stroop"

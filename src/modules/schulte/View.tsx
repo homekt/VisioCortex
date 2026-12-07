@@ -13,7 +13,7 @@ import { SessionStateMachine } from '../../core/stateMachine';
 import type { InputDevice, SessionPhase, SessionRecord } from '../../core/types';
 import { useI18n } from '../../i18n/context';
 import { db } from '../../storage/db';
-import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { AutoDemoBanner, AutoDemoStage } from '../../ui/AutoDemoBanner';
 import { ModuleInfoAndHistory } from '../../ui/ModuleInfoAndHistory';
 import { OrientationGuard } from '../../ui/OrientationGuard';
 import { PauseOverlay } from '../../ui/PauseOverlay';
@@ -113,7 +113,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
   const [variant, setVariant] = useState<SchulteVariant>('grid_5x5');
   const [phase, setPhase] = useState<SessionPhase>('IDLE');
   const sectionRef = useRef<HTMLElement>(null);
-  const demoFocus = useRef<'stop' | 'start' | null>(null);
+  const demoFocus = useRef(false);
   const keyboardStart = useRef(false);
 
   useLayoutEffect(() => {
@@ -285,7 +285,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
       if (e.code === 'Escape') {
         if (demoStateRef.current !== 'idle') {
           e.preventDefault();
-          demoFocus.current = 'start';
+          demoFocus.current = true;
           stopDemo();
           return;
         }
@@ -301,14 +301,11 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
   }, [handlePauseToggle, stopDemo]);
 
   useLayoutEffect(() => {
-    const next = demoFocus.current;
-    if (!next) return;
-    const showStop = next === 'stop';
-    const selector = showStop ? '[data-testid="btn-stop-demo-bar"]' : '[data-testid="btn-auto-demo"]';
-    const button = sectionRef.current?.querySelector<HTMLButtonElement>(selector);
+    if (!demoFocus.current || demoState !== 'idle') return;
+    const button = sectionRef.current?.querySelector<HTMLButtonElement>('[data-testid="btn-auto-demo"]');
     if (button) {
       button.focus();
-      demoFocus.current = null;
+      demoFocus.current = false;
     }
   }, [demoState]);
 
@@ -362,7 +359,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
   const startWithKeyboard = () => startSession('keyboard');
 
   const stopDemoAndRestoreFocus = useCallback(() => {
-    demoFocus.current = 'start';
+    demoFocus.current = true;
     stopDemo();
   }, [stopDemo]);
 
@@ -449,7 +446,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
       : ms.voronoiBadge(ms.shapes[parsed.shape], parsed.count);
 
   return (
-    <section ref={sectionRef} tabIndex={-1} data-training-focus aria-label={ms.sectionAria} className="max-w-5xl mx-auto space-y-5">
+    <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} ref={sectionRef} tabIndex={-1} data-training-focus aria-label={ms.sectionAria} className="max-w-5xl mx-auto space-y-5">
       <OrientationGuard moduleLabel={ms.orientationLabel} />
 
       <SessionControlBar
@@ -459,7 +456,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         onReturnHome={handleReturnHomeSafe}
         onPauseToggle={handlePauseToggle}
         onAbandon={handleAbandon}
-        onStartDemo={() => { demoFocus.current = 'stop'; startDemo(); }}
+        onStartDemo={startDemo}
         isDemo={demoState !== 'idle'}
         onStopDemo={stopDemoAndRestoreFocus}
         statusItems={[
@@ -496,7 +493,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
       />
 
       {/* Stimulus Stage Card */}
-      <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
+      <AutoDemoStage playing={demoState === 'playing'} className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-8 shadow-studio space-y-5">
         <PauseOverlay
           visible={phase === 'PAUSED'}
           moduleTitle={ms.controlTitle}
@@ -506,7 +503,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         />
 
         {/* Quick Shape & Mode Selector (IDLE / SUMMARY) */}
-        {(phase === 'IDLE' || phase === 'SUMMARY') && (
+        {(phase === 'IDLE' || phase === 'SUMMARY') && demoState !== 'playing' && (
           <div className="rounded-2xl bg-[#f7f9fc] border border-[#c4c6cf]/60 p-4 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
             <select
@@ -803,7 +800,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
             ]}
           />
         )}
-      </div>
+      </AutoDemoStage>
 
       <ModuleInfoAndHistory
         moduleId="schulte"

@@ -12,7 +12,7 @@ test('keyboard demo, start, abandon and return preserve the dashboard entry', as
   await page.keyboard.press('Space');
   await expect(page.getByTestId('auto-demo-banner')).toBeVisible();
   await expect(page.getByTestId('auto-demo-instructions')).toContainText('展示時不用作答');
-  await expect(page.getByTestId('btn-stop-demo-bar')).toBeFocused();
+  await expect(page.getByTestId('btn-demo-stop')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('auto-demo-banner')).toHaveCount(0);
   await expect(demo).toBeFocused();
@@ -94,4 +94,45 @@ test('preferences and a 9×9 board reflow when the same browser viewport changes
     expect(Math.abs(box!.height - box!.width)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   }
+});
+
+
+test('centers the full demo stage on resize and restores the menu after completion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('#launch-schulte-primary').click();
+  const menu = page.getByTestId('app-top-menu');
+  await expect(menu).toBeVisible();
+  await page.getByTestId('btn-auto-demo').click();
+  await expect(menu).toBeHidden();
+  const stage = page.locator('[data-auto-demo-content]');
+  const frame = page.locator('[data-auto-demo-stage]');
+  const placement = () => {
+    return stage.evaluate((stageNode) => {
+      const bounds = stageNode.getBoundingClientRect();
+      return [bounds.top, bounds.bottom, bounds.left, bounds.right];
+    });
+  };
+
+  for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(size);
+    await expect.poll(async () => {
+      const available = await frame.boundingBox();
+      const [top, bottom, left, right] = await placement();
+      return Boolean(available && top >= available.y - 1 &&
+        bottom <= size.height + 1 && left >= 0 && right <= size.width + 1 &&
+        Math.abs(left + right - size.width) < 3 &&
+        Math.abs(top + bottom - (2 * available.y + available.height)) < 3);
+    }).toBe(true);
+    await expect(page.getByTestId('auto-demo-caption')).toBeInViewport();
+    await expect(page.getByTestId('btn-demo-stop')).toBeInViewport();
+  }
+
+  await expect(menu).toBeVisible({ timeout: 12000 });
+  await expect(page.getByTestId('auto-demo-instructions')).toContainText('想再看一次');
+  await page.getByTestId('btn-demo-replay').click();
+  await expect(menu).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeVisible();
+  await expect(page.getByTestId('btn-auto-demo')).toBeFocused();
 });

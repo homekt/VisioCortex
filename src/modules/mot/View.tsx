@@ -13,7 +13,7 @@ import { SessionStateMachine } from '../../core/stateMachine';
 import type { InputDevice, SessionPhase, SessionRecord } from '../../core/types';
 import { useI18n } from '../../i18n/context';
 import { db } from '../../storage/db';
-import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { AutoDemoBanner, AutoDemoStage } from '../../ui/AutoDemoBanner';
 import { ModuleInfoAndHistory } from '../../ui/ModuleInfoAndHistory';
 import { OrientationGuard } from '../../ui/OrientationGuard';
 import { PauseOverlay } from '../../ui/PauseOverlay';
@@ -751,7 +751,7 @@ export const MotView: React.FC<MotViewProps> = ({
           : lastFeedback;
 
   return (
-    <section aria-label={mm.sectionAria} className="max-w-5xl mx-auto space-y-5">
+    <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} aria-label={mm.sectionAria} className="max-w-5xl mx-auto space-y-5">
       <OrientationGuard moduleLabel={mm.orientationLabel} />
 
       <SessionControlBar
@@ -816,7 +816,7 @@ export const MotView: React.FC<MotViewProps> = ({
         onStop={stopDemo}
       />
 
-      <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-4">
+      <AutoDemoStage playing={demoState === 'playing'} className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-4">
         <PauseOverlay
           visible={phase === 'PAUSED'}
           moduleTitle={mm.controlTitle}
@@ -902,7 +902,7 @@ export const MotView: React.FC<MotViewProps> = ({
             ]}
           />
         )}
-      </div>
+      </AutoDemoStage>
 
       <ModuleInfoAndHistory
         moduleId="mot"

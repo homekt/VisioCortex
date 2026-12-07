@@ -111,6 +111,7 @@ test.describe('MOT Graphics & All-Module Auto-Demo', () => {
 
       const banner = page.getByTestId('auto-demo-banner');
       await expect(banner).toBeVisible();
+      await expect(page.getByTestId('app-top-menu')).toBeHidden();
 
       const caption = page.getByTestId('auto-demo-caption');
       await expect(caption).toBeVisible();
@@ -120,6 +121,7 @@ test.describe('MOT Graphics & All-Module Auto-Demo', () => {
       await page.waitForTimeout(700);
       await page.getByTestId('btn-demo-stop').click();
       await expect(banner).toBeHidden();
+      await expect(page.getByTestId('app-top-menu')).toBeVisible();
     }
 
     const sessionCount = await page.evaluate(async () => {

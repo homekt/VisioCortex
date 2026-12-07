@@ -336,11 +336,12 @@ export const Layout: React.FC<LayoutProps> = ({
   );
 
   return (
-    <div className="min-h-dvh flex bg-studio-canvas text-[#191c1e]">
+    <div data-app-shell className="min-h-dvh flex bg-studio-canvas text-[#191c1e]">
       {/* Left Precision Navigation Rail (Desktop) + Mobile Drawer */}
       {!hideChrome && (
         <aside
           id="side-nav-rail"
+          data-app-chrome
           className={`${
             mobileMenuOpen
               ? 'fixed inset-y-0 left-0 z-50 flex w-[min(18rem,100vw)] shadow-studio-lg'
@@ -418,6 +419,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {mobileMenuOpen && !hideChrome && (
         <div
           aria-hidden="true"
+          data-app-chrome
           onClick={() => setMobileMenuOpen(false)}
           className="fixed inset-0 z-40 bg-slate-900/30 lg:hidden"
         />
@@ -426,7 +428,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {!hideChrome && (
-          <header className="lg:sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-3 sm:px-5 py-2">
+          <header data-app-chrome data-testid="app-top-menu" className="lg:sticky top-0 z-30 bg-[#f7f9fc]/90 backdrop-blur-sm border-b border-[#c4c6cf]/50 px-3 sm:px-5 py-2">
             <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 lg:hidden">
                 <button
@@ -568,7 +570,7 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
 
         {hideChrome && !isRunningDistractionFree && (
-          <div className="fixed top-3 right-3 z-40">
+          <div data-app-chrome className="fixed top-3 right-3 z-40">
             <button
               type="button"
               onClick={() => setManualDistractionFree(false)}
