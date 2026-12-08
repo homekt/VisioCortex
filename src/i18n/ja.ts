@@ -276,6 +276,13 @@ export const JA_MESSAGES: Messages = {
       modeGridBtn: '標準グリッド (N×N)',
       modeVoronoiBtn: 'Voronoi 幾何図形',
       modeHint: 'Voronoi は行列の手がかりを排除し、純粋な周辺視野探索を強化します',
+      shuffleAria: 'タップ後のシャッフル設定',
+      shuffleLabel: '位置入替',
+      shuffleModes: {
+        none: '固定',
+        unclicked: '未タップのみ',
+        all: 'すべて入替',
+      },
       voronoiShapesAria: 'Voronoi 外枠形状',
       voronoiCountsAria: 'Voronoi マス数',
       countUnit: (cnt) => `${cnt} マス`,

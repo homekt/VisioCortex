@@ -12,6 +12,8 @@ import {
   generateVoronoiBoard,
   polygonAreaAndCentroid,
   SchulteSessionTracker,
+  shuffleGridBoard,
+  shuffleVoronoiCells,
   type Point2D,
   type VoronoiCount,
   type VoronoiShape,
@@ -119,5 +121,35 @@ describe('Schulte Table Engine', () => {
     expect(tracker.getErrorCount()).toBe(2);
     expect(tracker.getTrials()).toHaveLength(9);
     expect(tracker.getTrials()[8]!.timestampOffsetMs).toBe(8500);
+  });
+
+  it('supports none, unclicked-only, and full-board post-hit shuffle modes', () => {
+    const initial = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    let seed = 12345;
+    const rng = (): number => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    expect(shuffleGridBoard(initial, 4, 'none', rng)).toEqual(initial);
+
+    const unclickedOnly = shuffleGridBoard(initial, 4, 'unclicked', rng);
+    expect(unclickedOnly.slice(0, 3)).toEqual([1, 2, 3]);
+    expect([...unclickedOnly].sort((a, b) => a - b)).toEqual(initial);
+    expect(unclickedOnly).not.toEqual(initial);
+
+    const allShuffled = shuffleGridBoard(initial, 4, 'all', rng);
+    expect([...allShuffled].sort((a, b) => a - b)).toEqual(initial);
+    expect(allShuffled.slice(0, 3)).not.toEqual([1, 2, 3]);
+
+    const voronoi = generateVoronoiBoard('circle', 16, 250, rng);
+    const shuffledVoronoi = shuffleVoronoiCells(voronoi.cells, 5, 'unclicked', rng);
+    expect(shuffledVoronoi).toHaveLength(16);
+    voronoi.cells.forEach((cell, idx) => {
+      expect(shuffledVoronoi[idx]!.polygon).toEqual(cell.polygon);
+      if (cell.number < 5) {
+        expect(shuffledVoronoi[idx]!.number).toBe(cell.number);
+      }
+    });
   });
 });

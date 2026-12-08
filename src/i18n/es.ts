@@ -278,6 +278,13 @@ export const ES_MESSAGES: Messages = {
       modeGridBtn: 'Cuadrícula (N×N)',
       modeVoronoiBtn: 'Formas Voronoi',
       modeHint: 'Voronoi elimina guías de fila/columna para practicar el rastreo periférico',
+      shuffleAria: 'Modo de mezcla tras cada acierto',
+      shuffleLabel: 'Mezcla de posición',
+      shuffleModes: {
+        none: 'Fijo',
+        unclicked: 'Mezclar pendientes',
+        all: 'Mezclar todo',
+      },
       voronoiShapesAria: 'Forma del contorno Voronoi',
       voronoiCountsAria: 'Cantidad de celdas Voronoi',
       countUnit: (cnt) => `${cnt} celdas`,

@@ -17,6 +17,8 @@ export type VoronoiShape =
 
 export type VoronoiCount = 16 | 25 | 36 | 49;
 
+export type SchulteShuffleMode = 'none' | 'all' | 'unclicked';
+
 export type SchulteVariant =
   | 'grid_3x3'
   | 'grid_4x4'
@@ -57,6 +59,52 @@ export function generateGridBoard(n: number, rng: () => number = Math.random): n
   }
   const nums = Array.from({ length: n * n }, (_, i) => i + 1);
   return shuffleArray(nums, rng);
+}
+
+/** Reorders board numbers according to the active post-hit shuffle policy. */
+export function shuffleGridBoard(
+  numbers: readonly number[],
+  nextExpected: number,
+  mode: SchulteShuffleMode,
+  rng: () => number = Math.random,
+): number[] {
+  if (mode === 'none') return [...numbers];
+  if (mode === 'all') return shuffleArray(numbers, rng);
+  const result = [...numbers];
+  const unclickedIndices: number[] = [];
+  const unclickedValues: number[] = [];
+  for (let i = 0; i < result.length; i++) {
+    if (result[i]! >= nextExpected) {
+      unclickedIndices.push(i);
+      unclickedValues.push(result[i]!);
+    }
+  }
+  const shuffled = shuffleArray(unclickedValues, rng);
+  for (let i = 0; i < unclickedIndices.length; i++) {
+    result[unclickedIndices[i]!] = shuffled[i]!;
+  }
+  return result;
+}
+
+/** Reorders Voronoi cell numbers while preserving polygon geometry. */
+export function shuffleVoronoiCells(
+  cells: readonly VoronoiCell[],
+  nextExpected: number,
+  mode: SchulteShuffleMode,
+  rng: () => number = Math.random,
+): VoronoiCell[] {
+  if (mode === 'none') return [...cells];
+  const shuffledNumbers = shuffleGridBoard(
+    cells.map((c) => c.number),
+    nextExpected,
+    mode,
+    rng,
+  );
+  return cells.map((cell, i) => ({
+    ...cell,
+    number: shuffledNumbers[i]!,
+    isAnchor: shuffledNumbers[i] === 1,
+  }));
 }
 
 function clipPolygonHalfPlane(

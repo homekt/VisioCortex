@@ -6,7 +6,7 @@
  */
 
 import type { ModuleId } from '../core/types';
-import type { VoronoiShape } from '../modules/schulte/engine';
+import type { SchulteShuffleMode, VoronoiShape } from '../modules/schulte/engine';
 
 export interface Messages {
   pilot: {
@@ -220,6 +220,9 @@ export interface Messages {
       readonly modeGridBtn: string;
       readonly modeVoronoiBtn: string;
       readonly modeHint: string;
+      readonly shuffleAria: string;
+      readonly shuffleLabel: string;
+      readonly shuffleModes: Record<SchulteShuffleMode, string>;
       readonly voronoiShapesAria: string;
       readonly voronoiCountsAria: string;
       readonly countUnit: (cnt: number) => string;

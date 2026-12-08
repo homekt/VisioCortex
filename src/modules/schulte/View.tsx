@@ -23,7 +23,10 @@ import {
   generateGridBoard,
   generateVoronoiBoard,
   SchulteSessionTracker,
+  shuffleGridBoard,
+  shuffleVoronoiCells,
   type Point2D,
+  type SchulteShuffleMode,
   type SchulteVariant,
   type VoronoiCell,
   type VoronoiCount,
@@ -55,6 +58,8 @@ const VORONOI_SHAPE_IDS: readonly VoronoiShape[] = [
 ];
 
 const VORONOI_COUNTS: readonly VoronoiCount[] = [16, 25, 36, 49];
+
+const SHUFFLE_MODES: readonly SchulteShuffleMode[] = ['none', 'unclicked', 'all'];
 
 type ParsedVariant =
   | { mode: 'grid'; size: number }
@@ -111,6 +116,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
   const { t } = useI18n();
   const ms = t.modules.schulte;
   const [variant, setVariant] = useState<SchulteVariant>('grid_5x5');
+  const [shuffleMode, setShuffleMode] = useState<SchulteShuffleMode>('none');
   const [phase, setPhase] = useState<SessionPhase>('IDLE');
   const sectionRef = useRef<HTMLElement>(null);
   const demoFocus = useRef(false);
@@ -388,7 +394,19 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
     }
 
     input.captureResponse(device, null, true);
-    setNextExpected(tracker.getNextExpected());
+    const updatedNext = tracker.getNextExpected();
+    setNextExpected(updatedNext);
+
+    if (!completed && shuffleMode !== 'none') {
+      if (parsed.mode === 'grid') {
+        setGridNumbers((prev) => shuffleGridBoard(prev, updatedNext, shuffleMode));
+      } else {
+        setVoronoiBoard((prev) => ({
+          ...prev,
+          cells: shuffleVoronoiCells(prev.cells, updatedNext, shuffleMode),
+        }));
+      }
+    }
 
     if (completed) {
       clock.stopMonitoring();
@@ -402,10 +420,12 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         .filter((v): v is number => v !== null);
       const meanRt = rts.length > 0 ? rts.reduce((a, b) => a + b, 0) / rts.length : null;
       const totalAttempts = totalCount + tracker.getErrorCount();
+      const sessionVariant =
+        shuffleMode === 'none' ? variant : `${variant}_shuffle_${shuffleMode}`;
       const record: SessionRecord = {
         sessionId: crypto.randomUUID(),
         moduleId: 'schulte',
-        variant,
+        variant: sessionVariant,
         startedAt: startedAtRef.current,
         durationMs: totalDurationMs,
         inputProfile: computeInputProfile(trials),
@@ -419,6 +439,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         metadata: {
           errorCount: tracker.getErrorCount(),
           totalTargets: totalCount,
+          shuffleMode,
         },
         trials,
       };
@@ -440,10 +461,14 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
     [voronoiBoard.boundary],
   );
 
-  const variantLabel =
+  const baseVariantLabel =
     parsed.mode === 'grid'
       ? ms.gridBadge(parsed.size)
       : ms.voronoiBadge(ms.shapes[parsed.shape], parsed.count);
+  const variantLabel =
+    shuffleMode === 'none'
+      ? baseVariantLabel
+      : `${baseVariantLabel} · ${ms.shuffleModes[shuffleMode]}`;
 
   return (
     <section data-auto-demo-layout={demoState === 'playing' ? 'playing' : undefined} ref={sectionRef} tabIndex={-1} data-training-focus aria-label={ms.sectionAria} className="max-w-5xl mx-auto space-y-5">
@@ -617,6 +642,31 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                 </div>
               </div>
             )}
+
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#c4c6cf]/40">
+              <span className="text-xs font-semibold text-[#43474e]">{ms.shuffleLabel}</span>
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={ms.shuffleAria}>
+                {SHUFFLE_MODES.map((mode) => {
+                  const active = shuffleMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      data-testid={`schulte-shuffle-${mode}`}
+                      aria-pressed={active}
+                      onClick={() => setShuffleMode(mode)}
+                      className={`btn-tactile min-h-12 px-3 rounded-xl text-xs font-semibold border ${
+                        active
+                          ? 'bg-brand-primary text-white border-brand-primary'
+                          : 'bg-white hover:bg-[#eceef1] text-[#191c1e] border-[#c4c6cf]/80'
+                      }`}
+                    >
+                      {ms.shuffleModes[mode]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
 
@@ -640,7 +690,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                   centerNum !== -1 && idx === Math.floor((parsed.size * parsed.size) / 2);
                 return (
                   <button
-                    key={num}
+                    key={idx}
                     type="button"
                     data-testid={`schulte-cell-${num}`}
                     disabled={phase !== 'RUNNING'}
@@ -688,7 +738,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                 stroke="#022448"
                 strokeWidth={3}
               />
-              {voronoiBoard.cells.map((cell) => {
+              {voronoiBoard.cells.map((cell, idx) => {
                 const pointsAttr = cell.polygon
                   .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
                   .join(' ');
@@ -716,7 +766,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
                         : '#FFFFFF';
                 return (
                   <g
-                    key={cell.number}
+                    key={idx}
                     data-testid={`schulte-cell-${cell.number}`}
                     className={phase === 'RUNNING' ? 'cursor-pointer' : 'cursor-default'}
                     onPointerDown={(e) => {

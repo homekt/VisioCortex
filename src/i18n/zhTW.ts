@@ -272,6 +272,13 @@ export const ZH_TW_MESSAGES: Messages = {
       modeGridBtn: '標準方格 (N×N)',
       modeVoronoiBtn: 'Voronoi 變體圖型',
       modeHint: 'Voronoi 模式消除行列對齊線索，強化周邊視野搜尋',
+      shuffleAria: '點擊後洗牌模式',
+      shuffleLabel: '位置變動',
+      shuffleModes: {
+        none: '不洗牌',
+        unclicked: '只洗未點擊',
+        all: '全部洗',
+      },
       voronoiShapesAria: 'Voronoi 外框圖型',
       voronoiCountsAria: 'Voronoi 格數',
       countUnit: (cnt) => `${cnt} 格`,

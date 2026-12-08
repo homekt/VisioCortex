@@ -277,6 +277,13 @@ export const EN_MESSAGES: Messages = {
       modeGridBtn: 'Standard Grid (N×N)',
       modeVoronoiBtn: 'Voronoi Shapes',
       modeHint: 'Voronoi removes row/column alignment cues to train true peripheral scanning',
+      shuffleAria: 'Post-hit shuffle mode',
+      shuffleLabel: 'Position Shuffle',
+      shuffleModes: {
+        none: 'Static',
+        unclicked: 'Shuffle Unclicked',
+        all: 'Shuffle All',
+      },
       voronoiShapesAria: 'Voronoi Boundary Shape',
       voronoiCountsAria: 'Voronoi Cell Count',
       countUnit: (cnt) => `${cnt} cells`,
