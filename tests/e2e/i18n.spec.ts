@@ -100,7 +100,7 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
 
     // Check Japanese RSVP built-in passages
     await page.getByTestId('nav-rsvp').click();
-    await expect(page.getByLabel('内蔵文章を選択')).toContainText('注意力とワーキングメモリの日常訓練');
+    await expect(page.getByLabel('読解文章を選択')).toContainText('注意力とワーキングメモリの日常訓練');
 
     // Check Japanese mobile 390x844 zero horizontal overflow
     await page.setViewportSize({ width: 390, height: 844 });
@@ -113,7 +113,7 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByTestId('lang-es').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-    await expect(page.getByLabel('Seleccionar texto integrado')).toContainText(
+    await expect(page.getByLabel('Seleccionar texto de lectura')).toContainText(
       'Atención y memoria de trabajo en la práctica diaria',
     );
     await page.setViewportSize({ width: 390, height: 844 });

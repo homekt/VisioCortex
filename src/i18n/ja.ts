@@ -1,3 +1,4 @@
+import { practiceLabels } from '../modules/cognitive-practice/copy';
 /**
  * 程式名稱：ja.ts
  * 生成日期：2026-12-05
@@ -57,15 +58,18 @@ export const JA_MESSAGES: Messages = {
       memory: 'ワーキングメモリ・系列',
     },
     modules: {
+      'change-detection': { label: practiceLabels['ja']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['ja']['change-detection'][1] },
+      'go-no-go': { label: practiceLabels['ja']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['ja']['go-no-go'][1] },
+      'task-switch': { label: practiceLabels['ja']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['ja']['task-switch'][1] },
       schulte: {
         label: '1. シュルテ表',
         shortTag: '5×5',
-        description: '周辺視野の広さ、高速サッケード、持続的注意力を鍛えます。',
+        description: '数字を順に探し、視覚探索を練習します。',
       },
       mot: {
         label: '2. 複数物体追跡',
         shortTag: 'MOT',
-        description: '動的視覚追跡と空間的分割注意リソースを強化します。',
+        description: '複数の移動目標を同時に追う練習です。',
       },
       tmt: {
         label: '3. トレイルメイキング A/B',
@@ -88,19 +92,19 @@ export const JA_MESSAGES: Messages = {
         description: '視覚走査・連想対照・情報処理の限界速度を測定します。',
       },
       'dual-n-back': {
-        label: '7. デュアル N-Back',
+        label: '9. デュアル N-Back',
         shortTag: '2-Back',
         description: '視覚空間と聴覚音声系列を同時に更新し作業記憶を拡張します。',
       },
       corsi: {
-        label: '8. コルシブロック',
+        label: '10. コルシブロック',
         shortTag: 'Corsi',
         description: '順向・逆向の空間位置スパンと系列符号化能力を評価します。',
       },
       rsvp: {
-        label: '9. RSVP 速読',
+        label: '11. RSVP 読書',
         shortTag: 'WPM',
-        description: '高速逐次視覚提示で音読抑制を促し読解速度を向上させます。',
+        description: '逐語提示と全文表示での理解度を比べます。',
       },
     },
     offlineReady: 'オフライン対応済み',
@@ -171,7 +175,7 @@ export const JA_MESSAGES: Messages = {
     quickLaunchHint: 'クイック開始（科学原理・手順付き）',
     quickLaunchBtn: 'トレーニングへ →',
     studioTitle: '認知トレーニングスタジオ',
-    studioSubtitle: '3領域 · 9種類の標準化パラダイム（解説・履歴付き）',
+    studioSubtitle: '3領域 · 12種類の認知課題（解説・履歴付き）',
     sessionsBest: (count, pb) => `${count} 回 · 最高 ${pb}`,
     noRecordYet: '記録なし',
     launchCardBtn: '開始・解説を見る',
@@ -313,7 +317,7 @@ export const JA_MESSAGES: Messages = {
       legendTarget: (count) => `オレンジ発光：標的 (${count} 個)`,
       legendDistractor: (count) => `青色：妨害球 (${count} 個)`,
       legendHint: '· 8秒追跡後に回答・対称階段法で速度自動調整',
-      summarySpeed: '後半6試行 幾何平均速度',
+      summarySpeed: '今回の追跡速度の推定値',
       summaryAccuracy: '完全正答率',
       summaryInput: '入力種別',
       summaryFinalSpeed: '最終階段速度',
@@ -427,7 +431,7 @@ export const JA_MESSAGES: Messages = {
     },
     dualNBack: {
       sectionAria: 'デュアル N-Back トレーニング',
-      controlTitle: '7. デュアル N-Back',
+      controlTitle: '9. デュアル N-Back',
       nSelectAria: 'N 値設定',
       paceAria: '刺激間隔',
       paceStandard: '標準 2500ms',
@@ -466,7 +470,7 @@ export const JA_MESSAGES: Messages = {
     },
     corsi: {
       sectionAria: 'コルシブロック・タッピング課題',
-      controlTitle: '8. コルシブロック（Corsi）',
+      controlTitle: '10. コルシブロック（Corsi）',
       badgeForward: '順唱 (Forward)',
       badgeBackward: '逆唱 (Backward)',
       directionAria: 'コルシ方向',
@@ -500,15 +504,15 @@ export const JA_MESSAGES: Messages = {
     },
     rsvp: {
       sectionAria: 'RSVP 高速逐次視覚提示トレーニング',
-      controlTitle: '9. RSVP 速読トレーニング',
+      controlTitle: '11. RSVP 読書トレーニング',
       startBtn: '速読開始',
       statusProgress: '進捗',
       statusQuiz: '理解テスト',
       statusSpeed: '速度',
-      sourceBuiltin: '内蔵問題集 (9編)',
+      sourceBuiltin: '読解問題集',
       sourceCustom: '自由入力 / テキスト読込',
-      speedLabel: (wpm) => `速度：${wpm} WPM`,
-      passageSelectAria: '内蔵文章を選択',
+      speedLabel: (wpm) => `再生設定：${wpm} WPM`,
+      passageSelectAria: '読解文章を選択',
       langTag: {
         'zh-TW': '繁中',
         en: 'EN',
@@ -525,11 +529,11 @@ export const JA_MESSAGES: Messages = {
       demoProgress: (idx, total) => `デモ進捗 ${idx} / ${total} · 中央揃え表示`,
       demoQuizTitle: '確認テスト例（第1問）',
       demoCorrectBadge: '✓ 正解',
-      summarySpeed: '読書速度',
+      summarySpeed: '再生設定',
       summaryAccuracy: '理解テスト正答率',
       summaryTokens: '語彙数',
       summaryMode: 'モード',
-      summaryModeQuiz: '内蔵理解テスト',
+      summaryModeQuiz: '読解テスト',
       summaryModeCustom: '自由入力（問題なし）',
       demoIntro: (wpm) =>
         `画面中央に視線を軽く置き、${wpm} WPM で単語を順に読みます`,

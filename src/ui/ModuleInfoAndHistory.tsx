@@ -13,7 +13,9 @@ import {
   formatSessionMetric,
   getModuleGuide,
 } from '../data/moduleGuides';
+import { getTrainingResearch, researchHeadings, trainingSources } from '../data/trainingResearch';
 import { useI18n } from '../i18n/context';
+import { readingLabels } from '../modules/rsvp/copy';
 import { db } from '../storage/db';
 
 export interface ModuleInfoAndHistoryProps {
@@ -34,6 +36,8 @@ export const ModuleInfoAndHistory: React.FC<ModuleInfoAndHistoryProps> = ({
   const [guideOpen, setGuideOpen] = useState(true);
 
   const guide = getModuleGuide(moduleId, locale);
+  const source = trainingSources[moduleId];
+  const research = getTrainingResearch(moduleId, locale);
 
   const loadModuleSessions = useCallback(async () => {
     const rows = await db.sessions.where('moduleId').equals(moduleId).toArray();
@@ -105,12 +109,20 @@ export const ModuleInfoAndHistory: React.FC<ModuleInfoAndHistoryProps> = ({
               <p className="text-xs sm:text-sm text-[#43474e] leading-relaxed">
                 {guide.principle}
               </p>
+              {research?.map((paragraph, index) => (
+                <div key={index} className="pt-2 border-t border-[#c4c6cf]/50">
+                  <h4 className="text-xs font-bold text-brand-primary">{researchHeadings[locale][index]}</h4>
+                  <p className="text-xs sm:text-sm text-[#43474e] leading-relaxed mt-1">{paragraph}</p>
+                </div>
+              ))}
               <div className="pt-2 border-t border-[#c4c6cf]/50">
                 <h4 className="text-xs font-bold text-[#43655a]">{t.moduleInfo.metricHeading}</h4>
                 <p className="text-xs text-[#43474e] leading-relaxed mt-1">
                   {guide.metricExplanation}
                 </p>
               </div>
+              {source && <a href={source[1]} target="_blank" rel="noreferrer"
+                className="inline-block text-xs text-brand-primary underline">{source[0]}</a>}
             </div>
 
             <div className="lg:col-span-7 bg-[#f7f9fc] rounded-xl border border-[#c4c6cf]/60 p-4 space-y-2.5">
@@ -196,7 +208,17 @@ export const ModuleInfoAndHistory: React.FC<ModuleInfoAndHistoryProps> = ({
                     <td className="py-2.5 pr-3 text-[#43474e] tabular-nums whitespace-nowrap">
                       {formatSessionDateTime(s.startedAt)}
                     </td>
-                    <td className="py-2.5 pr-3 font-medium text-[#191c1e]">{s.variant}</td>
+                    <td className="py-2.5 pr-3 font-medium text-[#191c1e]">
+                      {s.variant}
+                      {s.moduleId === 'rsvp' && (
+                        <div className="mt-0.5 text-xs font-normal text-[#43474e]">
+                          {s.metadata.presentation === 'full' ? readingLabels[locale].full : readingLabels[locale].paced}
+                          {typeof s.metadata.readingDurationMs === 'number' &&
+                            ` · ${(s.metadata.readingDurationMs / 1000).toFixed(1)} s`}
+                          {typeof s.metadata.playbackWpm === 'number' && ` · ${s.metadata.playbackWpm} WPM`}
+                        </div>
+                      )}
+                    </td>
                     <td className="py-2.5 pr-3 font-bold text-brand-primary tabular-nums">
                       {formatSessionMetric(s, locale)}
                     </td>

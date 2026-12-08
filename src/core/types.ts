@@ -14,7 +14,10 @@ export type ModuleId =
   | 'dual-n-back'
   | 'stroop'
   | 'flanker'
-  | 'sdmt';
+  | 'sdmt'
+  | 'change-detection'
+  | 'go-no-go'
+  | 'task-switch';
 
 export type InputDevice = 'keyboard' | 'touch' | 'mouse';
 export type SessionInputProfile = InputDevice | 'mixed';

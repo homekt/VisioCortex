@@ -19,6 +19,7 @@ import {
 } from '../core/preferences';
 import type { ModuleId, SessionPhase } from '../core/types';
 import { useI18n } from '../i18n/context';
+import { practiceLabels } from '../modules/cognitive-practice/copy';
 import { db } from '../storage/db';
 import { LegalNoticeModal } from './LegalNoticeModal';
 
@@ -37,7 +38,7 @@ export const MODULE_NAV_ITEMS: readonly ModuleNavItem[] = [
     id: 'schulte',
     label: '1. 舒爾特方格',
     shortTag: '5×5',
-    description: '訓練周邊視覺廣度、快速掃視與注意力穩定度。',
+    description: '依序搜尋數字，練習視覺定位與掃描。',
     category: 'spatial',
   },
   {
@@ -75,27 +76,33 @@ export const MODULE_NAV_ITEMS: readonly ModuleNavItem[] = [
     description: '測量視覺掃描、聯想配對與訊息處理極限速度。',
     category: 'speed',
   },
+  { id: 'go-no-go', label: practiceLabels['zh-TW']['go-no-go'][0], shortTag: 'Go / No-Go',
+    description: practiceLabels['zh-TW']['go-no-go'][1], category: 'speed' },
+  { id: 'task-switch', label: practiceLabels['zh-TW']['task-switch'][0], shortTag: 'Switch',
+    description: practiceLabels['zh-TW']['task-switch'][1], category: 'speed' },
   {
     id: 'dual-n-back',
-    label: '7. 雙重 N-Back',
+    label: '9. 雙重 N-Back',
     shortTag: '2-Back',
     description: '同步更新視覺空間與聽覺語音序列，擴展工作記憶。',
     category: 'memory',
   },
   {
     id: 'corsi',
-    label: '8. 科西積木',
+    label: '10. 科西積木',
     shortTag: 'Corsi',
     description: '評估順向與逆向空間位置廣度與序列編碼能力。',
     category: 'memory',
   },
   {
     id: 'rsvp',
-    label: '9. RSVP 速讀',
+    label: '11. RSVP 閱讀',
     shortTag: 'WPM',
-    description: '快速序列視覺呈現訓練，抑制默讀並提升閱讀詞頻。',
+    description: '比較逐詞呈現和全文閱讀的理解表現。',
     category: 'memory',
   },
+  { id: 'change-detection', label: practiceLabels['zh-TW']['change-detection'][0], shortTag: 'VCD',
+    description: practiceLabels['zh-TW']['change-detection'][1], category: 'memory' },
 ];
 
 const FONT_SCALE_OPTIONS: readonly { id: UiFontScale; label: string }[] = [

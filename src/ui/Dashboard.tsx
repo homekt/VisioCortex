@@ -13,6 +13,7 @@ import {
   formatSessionMetric,
 } from '../data/moduleGuides';
 import { useI18n } from '../i18n/context';
+import { isPracticeId } from '../modules/cognitive-practice/engine';
 import { computeTmtSwitchingCost } from '../modules/tmt/engine';
 import { exportBackupJson, exportSessionsCsv, importBackupJson } from '../storage/backup';
 import { db } from '../storage/db';
@@ -85,11 +86,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
     if (loadState !== 'loading') restoreFocus();
   }, [loadState, restoreFocus]);
 
+  const percentageChart = selectedModule === 'rsvp' || isPracticeId(selectedModule);
   const moduleSessions = useMemo(
     () =>
-      sessions.filter(
-        (s) => s.moduleId === selectedModule && !Number.isNaN(s.primaryMetricValue),
-      ),
+      sessions.flatMap((session) => {
+        if (session.moduleId !== selectedModule) return [];
+        if (selectedModule === 'rsvp') {
+          return session.accuracy === null ? [] : [{ ...session, primaryMetricValue: session.accuracy }];
+        }
+        return Number.isFinite(session.primaryMetricValue) ? [session] : [];
+      }),
     [selectedModule, sessions],
   );
 
@@ -105,9 +111,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const chartData = useMemo(() => {
     if (moduleSessions.length === 0) return null;
-    const values = moduleSessions.map((s) => s.primaryMetricValue);
-    let minV = Math.min(...values);
-    let maxV = Math.max(...values);
+    const scale = percentageChart ? 100 : 1;
+    const values = moduleSessions.map((s) => s.primaryMetricValue * scale);
+    let minV = percentageChart ? 0 : Math.min(...values);
+    let maxV = percentageChart ? 100 : Math.max(...values);
     if (minV === maxV) {
       minV = minV - 10;
       maxV = maxV + 10;
@@ -130,7 +137,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     };
 
     moduleSessions.forEach((s, idx) => {
-      const pt = mapPoint(idx, s.primaryMetricValue);
+      const pt = mapPoint(idx, s.primaryMetricValue * scale);
       byTrack[s.inputProfile].push({ ...pt, s });
     });
 
@@ -140,7 +147,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     }));
 
     return { minV, maxV, byTrack, ticks };
-  }, [moduleSessions]);
+  }, [moduleSessions, percentageChart]);
 
   const triggerDownload = (content: string, filename: string, mime: string): void => {
     const blob = new Blob([content], { type: mime });
@@ -263,8 +270,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
         )}
       </div>
 
-      {/* 9 Training Modules Studio Grid */}
-      <section id="training-modules" tabIndex={-1} aria-labelledby="training-modules-title" className="space-y-4 scroll-mt-28">
+      {/* Training module catalog */}
+      <section id="training-modules" tabIndex={-1} aria-labelledby="training-modules-title" className="training-catalog space-y-4 scroll-mt-28">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="training-modules-title" className="text-lg font-bold text-brand-primary">{t.dashboard.studioTitle}</h2>
           <span className="text-xs font-medium text-[#74777f]">{t.dashboard.studioSubtitle}</span>
@@ -276,7 +283,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           return (
             <div key={cat} className="space-y-2.5">
               <h3 className="text-sm font-semibold text-[#43474e]">{domainTitle}</h3>
-              <div className="training-module-grid">
+              <div className="training-module-grid" data-training-category={cat}>
                 {items.map((item) => {
                   const modSessions = sessions.filter((s) => s.moduleId === item.id);
                   const pb = computePersonalBest(item.id, modSessions);
@@ -285,14 +292,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <article
                       key={item.id}
                       data-training-card={item.id}
-                      className="bg-white rounded-2xl border border-[#c4c6cf]/60 p-4 shadow-studio flex flex-col justify-between gap-4 hover:border-brand-primary transition-colors"
+                      className="bg-white rounded-2xl border border-[#c4c6cf]/60 min-w-0 p-4 shadow-studio flex flex-col justify-between gap-4 hover:border-brand-primary transition-colors"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center gap-3">
                           <TrainingModuleIcon moduleId={item.id} />
                           <h4 className="min-w-0 break-words text-base font-bold text-brand-primary">{localized.label}</h4>
                         </div>
-                        <p className="text-sm text-[#43474e] leading-relaxed">{localized.description}</p>
+                        <p className="break-words text-sm text-[#43474e] leading-relaxed">{localized.description}</p>
                         <span className="training-card-record tabular-nums">
                           {modSessions.length > 0
                             ? t.dashboard.sessionsBest(
@@ -307,10 +314,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         id={`launch-${item.id}`}
                         aria-label={`${localized.label} — ${t.dashboard.launchCardBtn}`}
                         onClick={(e) => onLaunchModule(item.id, e.currentTarget.id)}
-                        className="btn-tactile w-full min-h-12 px-4 rounded-xl bg-[#f2f4f7] hover:bg-[#e6e8eb] text-brand-primary text-sm font-semibold flex items-center justify-between"
+                        className="btn-tactile w-full min-h-12 px-4 rounded-xl bg-[#f2f4f7] hover:bg-[#e6e8eb] text-brand-primary text-sm font-semibold flex items-center justify-between gap-2 text-start"
                       >
-                        <span>{t.dashboard.launchCardBtn}</span>
-                        <span aria-hidden="true">→</span>
+                        <span className="min-w-0 break-words">{t.dashboard.launchCardBtn}</span>
+                        <span aria-hidden="true" className="shrink-0">→</span>
                       </button>
                     </article>
                   );
@@ -395,7 +402,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       fontSize={11}
                       fill="#74777F"
                     >
-                      {tick.val.toFixed(0)}
+                      {tick.val.toFixed(0)}{percentageChart ? '%' : ''}
                     </text>
                   </g>
                 ))}

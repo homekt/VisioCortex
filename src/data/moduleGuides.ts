@@ -9,6 +9,11 @@ import type { ModuleId, SessionRecord } from '../core/types';
 import type { Locale } from '../core/preferences';
 import { MODULE_GUIDES_EN, MODULE_GUIDES_ES, MODULE_GUIDES_JA } from '../i18n/guides';
 
+import { practiceCopy, practiceLabels } from '../modules/cognitive-practice/copy';
+import { isPracticeId, type PracticeId } from '../modules/cognitive-practice/engine';
+
+export type ExistingModuleId = Exclude<ModuleId, PracticeId>;
+
 export interface ModuleGuide {
   readonly id: ModuleId;
   readonly title: string;
@@ -19,20 +24,20 @@ export interface ModuleGuide {
   readonly higherIsBetter: boolean;
 }
 
-export const MODULE_GUIDES: Record<ModuleId, ModuleGuide> = {
+export const MODULE_GUIDES: Record<ExistingModuleId, ModuleGuide> = {
   schulte: {
     id: 'schulte',
     title: '1. 舒爾特方格（Schulte Table）',
     domain: '空間與視覺搜尋',
     principle:
-      '透過將視線穩定錨定於盤面中央並利用「周邊視野（Peripheral Vision）」平行掃描周圍數字，練習在本任務中以穩定凝視定位數字、減少不必要眼球跳視（Saccade）。Voronoi 變體圖型（圓形、正六邊形、正八邊形、菱形、方形有機）移除規則行列對齊線索，數字 1 固定於幾何中心作為中央凝視錨點。',
+      '盤面同時顯示數字與干擾項。每找出一個數字，下一個數字就成為新的搜尋目標。不規則盤面減少行列位置的提示。',
     methods: [
       '先選擇「標準方格 (3×3～9×9)」或「Voronoi 變體圖型」（圓形／正六邊形／正八邊形／菱形／方形有機，搭配 16／25／36／49 格），確認預覽盤面後點擊「開始訓練」。',
       '雙眼盡量注視盤面中心區域，以餘光定位目標，由 1 依序點擊至最大數字 K（Voronoi 模式之 1 固定於中央橙色錨點）。',
       '點錯數字不會推進目標進度，系統會記錄失誤次數 errorCount；測驗中可隨時按 Esc 暫停或點擊放棄。',
     ],
     metricExplanation:
-      '主指標為 completionTimeMs（完成全部數字之有效耗時，單位毫秒 ms），已自動扣除暫停時間；數值越低代表視覺搜尋與注意力穩定度越佳。',
+      '以完成時間與誤點觀察同格數、同盤型的搜尋表現。程式沒有量測眼球動作或視野。',
     higherIsBetter: false,
   },
   mot: {
@@ -40,14 +45,14 @@ export const MODULE_GUIDES: Record<ModuleId, ModuleGuide> = {
     title: '2. 多目標追蹤（MOT）',
     domain: '空間與視覺搜尋',
     principle:
-      '基於 Pylyshyn 的多重視覺索引理論（FINST），訓練大腦同時分配多個空間注意力焦點並於動態干擾物交錯碰撞時持續維持目標身分。結合對稱乘除階梯法（Symmetric Staircase，步長比 1.15），精確收斂至個人極限追蹤速率。',
+      '標記消失後，持續更新相同外觀目標的位置。交錯或靠近時容易把目標與干擾球認錯。全選對則下一題加速。',
     methods: [
       '設定總球數 M（8～16 顆）與目標球數 T（3～6 顆）後點擊「開始訓練」，單回合固定執行 10 個試次。',
       '每試次分為四階段：亮橙色標記目標（2 秒）→ 全體變為同色球體彈性碰撞移動（8 秒）→ 靜止後點選出 T 顆目標球並按確認 → 立即顯示回饋。',
       '該試次 T 顆全對則下一題球速 ×1.15，任一顆答錯則球速 ÷1.15；中途按 Esc 可凍結球體暫停。',
     ],
     metricExplanation:
-      '主指標為 last6GeoMeanSpeedPxPerSec（第 5 至第 10 題速度之幾何平均，單位 px/s）；數值越高代表動態多目標分配注意力的上限越強。',
+      '本輪追蹤速度估計取末六題速度的幾何平均。請和試次全對率一起看，並固定球數、目標數與裝置。',
     higherIsBetter: true,
   },
   tmt: {
@@ -112,7 +117,7 @@ export const MODULE_GUIDES: Record<ModuleId, ModuleGuide> = {
   },
   'dual-n-back': {
     id: 'dual-n-back',
-    title: '7. 雙重 N-Back（Dual N-Back）',
+    title: '9. 雙重 N-Back（Dual N-Back）',
     domain: '工作記憶與序列',
     principle:
       '同時挑戰視覺空間（3×3 九宮格位置）與聽覺語音（8 個抗混淆輔音字母 C,H,K,L,Q,R,S,T）兩條工作記憶迴路，要求受試者持續進行序列更新（Updating）與 N 步前記憶比對。每輪 20 個計分試次固定配置各通道 6 次匹配、14 次非匹配，杜絕機率偏移。',
@@ -127,7 +132,7 @@ export const MODULE_GUIDES: Record<ModuleId, ModuleGuide> = {
   },
   corsi: {
     id: 'corsi',
-    title: '8. 科西積木點擊測驗（Corsi Block）',
+    title: '10. 科西積木點擊測驗（Corsi Block）',
     domain: '工作記憶與序列',
     principle:
       '靈感源自視空間工作記憶廣度（Visuospatial Working Memory Span）範式。採用獨立設計之正規化非對稱 9 方塊座標並於每次練習隨機旋轉／翻轉以減少空間記憶慣性；順向練習短期序列保持，逆向則加入序列反轉重組。本工具僅供一般練習，非臨床常模測驗。',
@@ -142,22 +147,43 @@ export const MODULE_GUIDES: Record<ModuleId, ModuleGuide> = {
   },
   rsvp: {
     id: 'rsvp',
-    title: '9. 快速序列視覺呈現（RSVP）',
+    title: '11. 快速序列視覺呈現（RSVP）',
     domain: '工作記憶與序列',
     principle:
-      '透過將詞彙逐一置中顯示於螢幕中央，減少傳統閱讀中眼球掃視（Saccade）與回視（Regression）的移動，並在逗號（1.4×）與句末（2.0×）自動延長停頓時間幫助語意整合（註：高速呈現下理解率可能下降）。',
+      '逐詞播放依設定節奏顯示詞語，標點停留較久。全文閱讀讓使用者自行控制節奏並回讀。',
     methods: [
-      '選擇「內建多語題庫（9 篇，讀完附 3 題理解測驗）」或「自由貼上／匯入 .txt 文本」，並以滑桿調整目標速度（150～1000 WPM）。',
-      '點擊「開始速讀」，將視線輕放於畫面中央，讓詞彙流置中閃過（可隨時按 Esc 暫停）。',
-      '內建短文閱讀完畢後完成 3 題四選一測驗；自由貼文因無標準題庫，結算正確率會明確標示為「N/A — 無測驗題」。',
+      '選擇內建文章或貼上自訂文字，再選逐詞播放或全文閱讀。',
+      '逐詞模式可調整播放速度。全文模式由你決定何時讀完。',
+      '內建文章讀完後回答理解題，自訂文字顯示閱讀時間與實際節奏。',
     ],
     metricExplanation:
-      '主指標為 wpm（每分鐘閱讀詞數）；建議在維持內建理解測驗正確率 ≥ 67% 的前提下逐步調升 WPM。',
+      '先看理解正確率，再看實際閱讀時間與每分鐘詞元。播放設定只控制逐詞模式的節奏。自訂文本沒有理解分數。',
     higherIsBetter: true,
   },
 };
 
+const practiceDomains = {
+  'zh-TW': ['視覺工作記憶', '認知控制'],
+  en: ['Visual memory', 'Cognitive control'],
+  ja: ['視覚記憶', '認知制御'],
+  es: ['Memoria visual', 'Control cognitivo'],
+} as const;
+
 export function getModuleGuide(moduleId: ModuleId, locale: Locale = 'zh-TW'): ModuleGuide {
+  if (isPracticeId(moduleId)) {
+    const [title, principle] = practiceLabels[locale][moduleId];
+    const copy = practiceCopy[locale];
+    return {
+      id: moduleId,
+      title,
+      domain: practiceDomains[locale][moduleId === 'change-detection' ? 0 : 1],
+      principle,
+      methods: [principle, copy.keys],
+      metricExplanation: moduleId === 'task-switch' ? `${copy.accuracy} · ${copy.switchCost}` :
+        `${copy.accuracy} · ${copy.hits} · ${copy.falseAlarms}`,
+      higherIsBetter: true,
+    };
+  }
   if (locale === 'en') return MODULE_GUIDES_EN[moduleId];
   if (locale === 'ja') return MODULE_GUIDES_JA[moduleId];
   if (locale === 'es') return MODULE_GUIDES_ES[moduleId];
@@ -165,7 +191,7 @@ export function getModuleGuide(moduleId: ModuleId, locale: Locale = 'zh-TW'): Mo
 }
 
 export function formatSessionMetric(
-  s: Pick<SessionRecord, 'moduleId' | 'primaryMetricValue'>,
+  s: Pick<SessionRecord, 'moduleId' | 'primaryMetricValue'> & Partial<Pick<SessionRecord, 'primaryMetricName' | 'accuracy'>>,
   locale: Locale = 'zh-TW',
 ): string {
   if (Number.isNaN(s.primaryMetricValue)) {
@@ -196,7 +222,12 @@ export function formatSessionMetric(
           ? `${s.primaryMetricValue} bloques`
           : `${s.primaryMetricValue} 塊`;
   }
-  if (s.moduleId === 'rsvp') return `${s.primaryMetricValue} WPM`;
+  if (isPracticeId(s.moduleId)) return `${Math.round(s.primaryMetricValue * 100)}%`;
+  if (s.moduleId === 'rsvp') {
+    if (typeof s.accuracy === 'number') return `${Math.round(s.accuracy * 100)}%`;
+    if (s.primaryMetricName === 'wpm') return `${s.primaryMetricValue} WPM · —`;
+    return '—';
+  }
   if (s.moduleId === 'sdmt') {
     return locale === 'en'
       ? `${s.primaryMetricValue} pts`
@@ -213,12 +244,18 @@ export function computePersonalBest(
   moduleId: ModuleId,
   sessions: readonly SessionRecord[],
 ): SessionRecord | null {
+  if (moduleId === 'rsvp') {
+    return sessions.reduce<SessionRecord | null>((best, session) => {
+      if (session.moduleId !== 'rsvp' || session.accuracy === null) return best;
+      return best?.accuracy != null && best.accuracy >= session.accuracy ? best : session;
+    }, null);
+  }
   const valid = sessions.filter(
     (s) => s.moduleId === moduleId && Number.isFinite(s.primaryMetricValue),
   );
   if (valid.length === 0) return null;
 
-  const higherIsBetter = MODULE_GUIDES[moduleId].higherIsBetter;
+  const higherIsBetter = getModuleGuide(moduleId).higherIsBetter;
   let best = valid[0]!;
   for (let i = 1; i < valid.length; i++) {
     const curr = valid[i]!;

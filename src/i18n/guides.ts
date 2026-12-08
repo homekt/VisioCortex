@@ -5,23 +5,22 @@
  * 程式用途：提供英語與日語九大認知訓練模組之科學原理、訓練步驟與指標解讀內容
  */
 
-import type { ModuleId } from '../core/types';
-import type { ModuleGuide } from '../data/moduleGuides';
+import type { ExistingModuleId, ModuleGuide } from '../data/moduleGuides';
 
-export const MODULE_GUIDES_EN: Record<ModuleId, ModuleGuide> = {
+export const MODULE_GUIDES_EN: Record<ExistingModuleId, ModuleGuide> = {
   schulte: {
     id: 'schulte',
     title: '1. Schulte Table',
     domain: 'Spatial & Visual Search',
     principle:
-      'By anchoring your gaze near the center of the board and scanning surrounding digits through peripheral vision, this task practices visual search span and fixation stability. Voronoi variants (circle, hexagon, octagon, diamond, organic square) remove row/column alignment cues, keeping number 1 fixed at the geometric center as a gaze anchor.',
+      'Each selection updates the search target. Irregular boards reduce row and column cues.',
     methods: [
       'Choose Standard Grid (3×3 to 9×9) or Voronoi Shapes (5 geometries × 16/25/36/49 cells), inspect the preview board, and press "Start Training".',
       'Keep your gaze focused near the center and use peripheral vision to tap numbers 1 through K in ascending order (number 1 sits at the amber center anchor in Voronoi mode).',
       'Mistaps do not advance progress and increment errorCount. Press Esc anytime to pause or abandon cleanly.',
     ],
     metricExplanation:
-      'Primary metric is completionTimeMs (active completion time in ms excluding pause time). Lower times indicate faster visual search and steadier attention.',
+      'Compare elapsed time and errors on the same board type and size. Gaze and visual fields are not measured.',
     higherIsBetter: false,
   },
   mot: {
@@ -29,14 +28,14 @@ export const MODULE_GUIDES_EN: Record<ModuleId, ModuleGuide> = {
     title: '2. Multi-Object Tracking (MOT)',
     domain: 'Spatial & Visual Search',
     principle:
-      'Grounded in Pylyshyn’s FINST visual indexing theory, MOT trains the brain to maintain multiple spatial attention foci concurrently while identical distractors collide elastically. A symmetric multiplicative staircase (step ratio 1.15) converges on your dynamic tracking threshold.',
+      'Once the markers disappear, keep updating the locations of visually identical targets. Close encounters can cause target swaps.',
     methods: [
       'Select total balls M (8–16) and targets T (3–6), then click "Start Training" for a fixed 10-trial session.',
       'Each trial has 4 stages: amber target cue (2s) → uniform elastic-collision motion (8s) → static target selection & confirmation → immediate feedback.',
       'Getting all T targets right multiplies speed by 1.15; any miss divides speed by 1.15. Press Esc mid-trial to freeze the arena.',
     ],
     metricExplanation:
-      'Primary metric is last6GeoMeanSpeedPxPerSec (geometric mean of trials 5–10 in px/s). Higher values indicate greater dynamic divided-attention capacity.',
+      'The geometric mean speed of the final six trials estimates this session’s tracking pace. Compare full hits with the same ball counts and device.',
     higherIsBetter: true,
   },
   tmt: {
@@ -101,7 +100,7 @@ export const MODULE_GUIDES_EN: Record<ModuleId, ModuleGuide> = {
   },
   'dual-n-back': {
     id: 'dual-n-back',
-    title: '7. Dual N-Back',
+    title: '9. Dual N-Back',
     domain: 'Working Memory & Sequence',
     principle:
       'Simultaneously engages visuospatial (3×3 grid location) and auditory-phonological (8 anti-confusable consonants: C, H, K, L, Q, R, S, T) working memory loops, requiring continuous updating and N-back comparison. Each 20-trial scored block enforces 6 matches and 14 non-matches per channel.',
@@ -116,7 +115,7 @@ export const MODULE_GUIDES_EN: Record<ModuleId, ModuleGuide> = {
   },
   corsi: {
     id: 'corsi',
-    title: '8. Corsi Block-Tapping Task',
+    title: '10. Corsi Block-Tapping Task',
     domain: 'Working Memory & Sequence',
     principle:
       'Inspired by visuospatial working memory span tasks, using an independent normalized asymmetric 9-block layout with randomized rotation/flipping per session. Forward recall practices short-term sequence retention, while backward recall adds sequence reversal. For educational practice only, not a clinical norm.',
@@ -131,35 +130,35 @@ export const MODULE_GUIDES_EN: Record<ModuleId, ModuleGuide> = {
   },
   rsvp: {
     id: 'rsvp',
-    title: '9. Rapid Serial Visual Presentation (RSVP)',
+    title: '11. Rapid Serial Visual Presentation (RSVP)',
     domain: 'Working Memory & Sequence',
     principle:
-      'Displays each word centered sequentially on screen to reduce eye saccades and regressions, with automatic punctuation pauses (1.4× comma, 2.0× sentence end). Note that comprehension may decline at higher speeds.',
+      'Paced presentation shows tokens in sequence and pauses longer at punctuation. Full text lets you set your own pace and reread.',
     methods: [
-      'Select a built-in passage (with a 3-question comprehension quiz) or paste/upload custom text, and adjust target speed (150–1000 WPM).',
-      'Press "Start Reading" and keep your eyes resting gently on the centered display as tokens stream past (Esc pauses anytime).',
-      'Built-in passages conclude with a 3-question quiz; custom text records accuracy explicitly as N/A — No Quiz.',
+      'Choose a built-in passage or paste custom text. Select paced or full-text presentation.',
+      'Set the playback speed in paced mode or finish reading manually in full-text mode.',
+      'Answer comprehension questions for built-in passages. Custom text records reading time and pace.',
     ],
     metricExplanation:
-      'Primary metric is wpm (words/tokens per minute). Aim to raise WPM gradually while maintaining ≥ 67% comprehension accuracy on built-in quizzes.',
+      'Read comprehension first, then actual reading time and tokens per minute. The playback setting only controls paced presentation. Custom texts have no quiz score.',
     higherIsBetter: true,
   },
 };
 
-export const MODULE_GUIDES_JA: Record<ModuleId, ModuleGuide> = {
+export const MODULE_GUIDES_JA: Record<ExistingModuleId, ModuleGuide> = {
   schulte: {
     id: 'schulte',
     title: '1. シュルテ表（Schulte Table）',
     domain: '空間・視覚探索',
     principle:
-      '盤面中央に視線を固定したまま「周辺視野」で周囲の数字を走査し、本課題における視覚探索と注視の安定性を練習します。Voronoi バリアント（円形・正六角形・正八角形・ひし形・有機正方形）は行列の整列手がかりを排除し、数字 1 を幾何中心の注視アンカーとして固定します。',
+      'タップするたびに探索対象が更新されます。不規則な盤面では行と列の手がかりが減ります。',
     methods: [
       '「標準グリッド (3×3〜9×9)」または「Voronoi 幾何図形」（5形状 × 16/25/36/49 マス）を選び、プレビューを確認して「トレーニング開始」を押します。',
       'できるだけ盤面中央を見つめたまま周辺視野で目標を探し、1 から最大数 K まで昇順にタップします（Voronoi では 1 が中央のオレンジアンカーです）。',
       '誤タップしても進捗は進まず errorCount に記録されます。Esc キーでいつでも一時停止・中止できます。',
     ],
     metricExplanation:
-      '主要指標は completionTimeMs（一時停止時間を除いた有効完了時間、単位 ms）です。数値が低いほど視覚探索速度と集中安定性が優れています。',
+      '同じ盤面の種類と大きさで時間と誤りを比べます。視線と視野は計測しません。',
     higherIsBetter: false,
   },
   mot: {
@@ -167,14 +166,14 @@ export const MODULE_GUIDES_JA: Record<ModuleId, ModuleGuide> = {
     title: '2. 複数物体追跡（MOT）',
     domain: '空間・視覚探索',
     principle:
-      'Pylyshyn の FINST 視覚インデクシング理論に基づき、弾性衝突し交錯する同一妨害球の中で複数の動的ターゲットへ同時に空間注意を配分・維持する能力を鍛えます。対称乗除階段法（ステップ比 1.15）により個人の限界追跡速度へ収束します。',
+      '目印が消えたら、同じ外見の複数の目標の位置を更新し続けます。接近時には目標を取り違えやすくなります。',
     methods: [
       '総ボール数 M（8〜16個）と標的数 T（3〜6個）を設定し「トレーニング開始」を押します（1セッション固定10試行）。',
       '各試行は4段階で構成されます：オレンジ標的提示（2秒）→ 同色弾性衝突移動（8秒）→ 静止後に T 個選択して確定 → 即時フィードバック。',
       'T 個すべて正解すると次試行の速度が ×1.15、1つでも誤ると ÷1.15 になります。Esc で球体を凍結して一時停止できます。',
     ],
     metricExplanation:
-      '主要指標は last6GeoMeanSpeedPxPerSec（第5〜10試行の速度の幾何平均、単位 px/s）です。値が高いほど動的分割注意の上限が高いことを示します。',
+      '最後の6試行の速度の幾何平均を、その回の推定値とします。同じ球数、目標数、端末で全問正解率と合わせて比べます。',
     higherIsBetter: true,
   },
   tmt: {
@@ -239,7 +238,7 @@ export const MODULE_GUIDES_JA: Record<ModuleId, ModuleGuide> = {
   },
   'dual-n-back': {
     id: 'dual-n-back',
-    title: '7. デュアル N-Back（Dual N-Back）',
+    title: '9. デュアル N-Back（Dual N-Back）',
     domain: 'ワーキングメモリ・系列',
     principle:
       '視覚空間（3×3 グリッド位置）と聴覚音韻（識別しやすい8子音 C,H,K,L,Q,R,S,T）の2つの作業記憶ループを同時に負荷し、逐次更新（Updating）と N 手前比較を鍛えます。採点20試行では各チャネルで一致6回・不一致14回を厳密に保証します。',
@@ -254,7 +253,7 @@ export const MODULE_GUIDES_JA: Record<ModuleId, ModuleGuide> = {
   },
   corsi: {
     id: 'corsi',
-    title: '8. コルシブロック・タッピング課題（Corsi Block）',
+    title: '10. コルシブロック・タッピング課題（Corsi Block）',
     domain: 'ワーキングメモリ・系列',
     principle:
       '視空間ワーキングメモリ課題に着想を得た練習モジュールです。独自設計の正規化非対称9ブロック配置を毎回ランダム回転・反転して空間慣性を抑えます。順唱は短期保持、逆唱は系列反転を練習します（教育・練習用であり臨床標準検査ではありません）。',
@@ -269,35 +268,35 @@ export const MODULE_GUIDES_JA: Record<ModuleId, ModuleGuide> = {
   },
   rsvp: {
     id: 'rsvp',
-    title: '9. 高速逐次視覚提示（RSVP 速読）',
+    title: '11. 高速逐次視覚提示（RSVP 速読）',
     domain: 'ワーキングメモリ・系列',
     principle:
-      '単語を画面中央に1つずつ逐次表示することで、通常の読書で発生する眼球跳躍（サッケード）と逆行視線を抑え、読点（1.4倍）・句点（2.0倍）で自動的に間を取ります（高速提示では理解率が低下する場合があります）。',
+      '逐語表示は設定したテンポで進み、句読点で長めに止まります。全文表示は自分のペースで読み返せます。',
     methods: [
-      '「内蔵問題集（読了後3問テスト付き）」または「自由入力／テキスト読込」を選び、目標速度（150〜1000 WPM）を設定します。',
-      '「速読開始」を押し、画面中央の語彙の流れに視線を軽く置いて読み取ります（Esc で一時停止可）。',
-      '内蔵文章は読了後に3問テストを実施し、自由入力モードでは正答率が明示的に「N/A — 問題なし」と記録されます。',
+      '内蔵文章か自由入力を選び、逐語または全文表示を選びます。',
+      '逐語表示では再生速度を調整します。全文表示では読み終えたときにボタンを押します。',
+      '内蔵文章では理解度の問題に答えます。自由入力では読書時間とペースを記録します。',
     ],
     metricExplanation:
-      '主要指標は wpm（1分あたりの単語・語彙提示数）です。内蔵クイズ正答率 67% 以上を維持しながら段階的に WPM を上げることを推奨します。',
+      'まず理解度、次に実際の読書時間とトークン毎分を見ます。設定値は逐語表示のテンポです。自由入力には理解度の点数はありません。',
     higherIsBetter: true,
   },
 };
 
-export const MODULE_GUIDES_ES: Record<ModuleId, ModuleGuide> = {
+export const MODULE_GUIDES_ES: Record<ExistingModuleId, ModuleGuide> = {
   schulte: {
     id: 'schulte',
     title: '1. Tabla de Schulte',
     domain: 'Búsqueda espacial y visual',
     principle:
-      'Al fijar la mirada cerca del centro del tablero y explorar los dígitos circundantes mediante visión periférica, esta tarea ejercita el rango de búsqueda visual y la estabilidad de fijación. Las variantes Voronoi (círculo, hexágono, octágono, rombo y cuadrado orgánico) eliminan las guías de filas y columnas, manteniendo el número 1 fijado en el centro geométrico como ancla.',
+      'Cada selección actualiza el objetivo. El tablero irregular reduce las pistas de filas y columnas.',
     methods: [
       'Elige Cuadrícula estándar (3×3 a 9×9) o Formas Voronoi (5 geometrías × 16/25/36/49 celdas), revisa la vista previa y pulsa "Iniciar práctica".',
       'Mantén la vista cerca del centro y usa la visión periférica para tocar del 1 al K en orden ascendente (en modo Voronoi, el 1 está en el centro ámbar).',
       'Los toques erróneos no avanzan el progreso e incrementan errorCount. Pulsa Esc en cualquier momento para pausar o abandonar.',
     ],
     metricExplanation:
-      'La métrica principal es completionTimeMs (tiempo activo en ms sin contar pausas). Valores más bajos indican una búsqueda visual más rápida.',
+      'Compara tiempo y errores con el mismo tipo y tamaño de tablero. No se mide la mirada ni el campo visual.',
     higherIsBetter: false,
   },
   mot: {
@@ -305,14 +304,14 @@ export const MODULE_GUIDES_ES: Record<ModuleId, ModuleGuide> = {
     title: '2. Seguimiento múltiple (MOT)',
     domain: 'Búsqueda espacial y visual',
     principle:
-      'Basado en la teoría de indexación visual FINST de Pylyshyn, el MOT practica el mantenimiento simultáneo de múltiples focos de atención espacial mientras distractores idénticos rebotan elásticamente. Una escalera multiplicativa simétrica (razón 1.15) converge hacia tu umbral dinámico de seguimiento.',
+      'Tras desaparecer las marcas, actualiza las posiciones de los objetivos idénticos. Los cruces pueden provocar confusiones.',
     methods: [
       'Configura el total de bolas M (8–16) y los objetivos T (3–6), luego pulsa "Iniciar práctica" para 10 ensayos.',
       'Cada ensayo tiene 4 fases: señal ámbar (2s) → movimiento elástico uniforme (8s) → selección estática y confirmación → retroalimentación inmediata.',
       'Acertar los T objetivos multiplica la velocidad por 1.15; cualquier fallo la divide entre 1.15. Pulsa Esc para congelar la escena.',
     ],
     metricExplanation:
-      'La métrica principal es last6GeoMeanSpeedPxPerSec (media geométrica de los ensayos 5–10 en px/s). Valores mayores reflejan mayor capacidad de seguimiento dinámico.',
+      'La media geométrica de la velocidad de los últimos seis ensayos estima el ritmo de esa sesión. Compara con el mismo número de bolas, objetivos y dispositivo.',
     higherIsBetter: true,
   },
   tmt: {
@@ -377,7 +376,7 @@ export const MODULE_GUIDES_ES: Record<ModuleId, ModuleGuide> = {
   },
   'dual-n-back': {
     id: 'dual-n-back',
-    title: '7. Dual N-Back',
+    title: '9. Dual N-Back',
     domain: 'Memoria de trabajo y secuencias',
     principle:
       'Ejercita simultáneamente los bucles visuoespacial (cuadrícula 3×3) y auditivo (8 señales tonales asociadas a C, H, K, L, Q, R, S, T), requiriendo actualización continua y comparación N pasos atrás. Cada bloque de 20 ensayos puntuados garantiza 6 coincidencias por canal.',
@@ -392,7 +391,7 @@ export const MODULE_GUIDES_ES: Record<ModuleId, ModuleGuide> = {
   },
   corsi: {
     id: 'corsi',
-    title: '8. Bloques de Corsi',
+    title: '10. Bloques de Corsi',
     domain: 'Memoria de trabajo y secuencias',
     principle:
       'Inspirado en tareas de amplitud de memoria de trabajo visuoespacial mediante un diseño propio normalizado de 9 bloques asimétricos con rotación y volteo aleatorios por sesión. El orden directo practica retención a corto plazo y el inverso añade inversión secuencial. Solo para práctica educativa, no es norma clínica.',
@@ -407,17 +406,17 @@ export const MODULE_GUIDES_ES: Record<ModuleId, ModuleGuide> = {
   },
   rsvp: {
     id: 'rsvp',
-    title: '9. Presentación Visual Serial Rápida (RSVP)',
+    title: '11. Presentación Visual Serial Rápida (RSVP)',
     domain: 'Memoria de trabajo y secuencias',
     principle:
-      'Muestra cada palabra centrada secuencialmente en pantalla para reducir los movimientos sacádicos y regresiones de la lectura tradicional, con pausas automáticas en puntuación (1.4× coma, 2.0× fin de oración). Ten en cuenta que la comprensión puede disminuir a altas velocidades.',
+      'La presentación secuencial sigue un ritmo con pausas más largas en signos de puntuación. El texto completo permite releer.',
     methods: [
-      'Selecciona un texto integrado (con cuestionario de 3 preguntas) o pega/carga un texto propio y ajusta la velocidad (150–1000 WPM).',
-      'Pulsa "Iniciar lectura" y mantén la vista suavemente centrada mientras fluyen las palabras (Esc pausa en cualquier momento).',
-      'Los textos integrados concluyen con 3 preguntas; el texto libre registra la precisión como N/A — Sin cuestionario.',
+      'Elige un texto integrado o pega uno propio. Selecciona presentación secuencial o completa.',
+      'Ajusta el ritmo en modo secuencial. En modo completo, decide cuándo terminar.',
+      'Responde las preguntas de los textos integrados. El texto propio registra tiempo y ritmo.',
     ],
     metricExplanation:
-      'La métrica principal es wpm (palabras por minuto). Procura aumentar los WPM gradualmente manteniendo ≥ 67% de acierto en los cuestionarios integrados.',
+      'Mira primero la comprensión y luego el tiempo y las unidades reales por minuto. El control de ritmo solo ajusta la presentación. Los textos propios no tienen cuestionario.',
     higherIsBetter: true,
   },
 };

@@ -82,15 +82,19 @@ describe('multilingual i18n & localized engines', () => {
     expect(esWords).toEqual(new Set(['ROJO', 'VERDE', 'AZUL', 'AMARILLO', 'XXXX']));
   });
 
-  it('includes Japanese and Spanish built-in RSVP passages and tokenizes text', () => {
+  it('includes the expanded built-in RSVP bank in all four languages and tokenizes text', () => {
     expect(JAPANESE_BUILTIN_PASSAGES).toHaveLength(2);
     expect(SPANISH_BUILTIN_PASSAGES).toHaveLength(2);
-    expect(ALL_BUILTIN_PASSAGES).toHaveLength(9);
-    for (const p of JAPANESE_BUILTIN_PASSAGES) {
-      expect(p.language).toBe('ja');
+    expect(ALL_BUILTIN_PASSAGES).toHaveLength(17);
+    expect(new Set(ALL_BUILTIN_PASSAGES.map((p) => p.id)).size).toBe(17);
+    for (const [language, count] of Object.entries({ 'zh-TW': 5, en: 4, ja: 4, es: 4 })) {
+      expect(ALL_BUILTIN_PASSAGES.filter((p) => p.language === language)).toHaveLength(count);
+    }
+    for (const p of ALL_BUILTIN_PASSAGES) {
       expect(p.questions).toHaveLength(3);
       for (const q of p.questions) {
-        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size).toBe(4);
+        expect(q.options[q.correctIndex]).toBeTruthy();
       }
     }
 

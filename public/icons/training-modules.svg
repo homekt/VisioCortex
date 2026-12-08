@@ -26,4 +26,7 @@
   <symbol id="rsvp" viewBox="0 0 24 24">
     <path d="M4 6h13M4 18h13M4 12h6m3 0h7m-3-3 3 3-3 3" />
   </symbol>
+  <symbol id="change-detection" viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="11" rx="2"/><path d="M14 9h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-3m-4-6h5m-2-2v4"/></symbol>
+  <symbol id="go-no-go" viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><path d="m6 10 2 2-2 2m9-6h4l2 2v4l-2 2h-4l-2-2v-4zm0 4h4"/></symbol>
+  <symbol id="task-switch" viewBox="0 0 24 24"><path d="M3 7h5l8 10h5m-4-4 4 4-4 4M3 17h5l3-4m2-2 3-4h5m-4-4 4 4-4 4"/></symbol>
 </svg>
