@@ -2,9 +2,7 @@
 
 # VisioCortex · 視覺與大腦認知訓練工具 PWA（v2.2）
 
-**線上體驗網址：**
-- GitHub Pages：https://homekt.github.io/VisioCortex/
-- Vercel：https://project-z9f98.vercel.app/
+**線上體驗：** https://homekt.github.io/VisioCortex/
 
 一款「離線優先（Local-First）、零後端伺服器（Zero-Backend）」的多語系漸進式網頁應用程式（PWA），支援 **繁體中文／English／日本語／Español** 即時切換，整合 13 項視覺與認知練習與全模組 **自動操作展示（Auto-Demo）**，可安裝於桌面與行動裝置，所有成績與設定 100% 儲存於本機 IndexedDB。
 
