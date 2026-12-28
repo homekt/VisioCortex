@@ -26,16 +26,16 @@
 - Clean-room 不得免除專利 FTO 審查。
 
 ### 2. 新增或更新第三方依賴
-- 執行 `npm install` 後必須同步執行 `npm run sbom:generate` 更新 [sbom.cdx.json](file:///C:/Users/user/Documents/NeuroPulse/sbom.cdx.json)。
-- 檢查新套件是否進入執行階段（`dependencies` vs `devDependencies`），核對實際 `LICENSE` 與 `NOTICE` 檔案，確認允許免費商業使用並更新 [THIRD_PARTY_NOTICES.md](file:///C:/Users/user/Documents/NeuroPulse/THIRD_PARTY_NOTICES.md) 與 [LegalNoticeModal.tsx](file:///C:/Users/user/Documents/NeuroPulse/src/ui/LegalNoticeModal.tsx)。
+- 執行 `npm install` 後必須同步執行 `npm run sbom:generate` 更新 [sbom.cdx.json](../sbom.cdx.json)。
+- 檢查新套件是否進入執行階段（`dependencies` vs `devDependencies`），核對實際 `LICENSE` 與 `NOTICE` 檔案，確認允許免費商業使用並更新 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) 與 [LegalNoticeModal.tsx](../src/ui/LegalNoticeModal.tsx)。
 - CI（`.github/workflows/ip-governance.yml`）會自動執行 `npm run governance:verify` 攔截過期的 SBOM。
 
 ### 3. 新增或替換素材（音檔、圖示、圖片、字型、題庫）
-- 任何新素材必須先登記於 [assets/ASSET_PROVENANCE.json](file:///C:/Users/user/Documents/NeuroPulse/assets/ASSET_PROVENANCE.json)（含路徑、`sha256`、`gitBlob`、作者／工具、來源、授權與商用再散布許可）。
+- 任何新素材必須先登記於 [assets/ASSET_PROVENANCE.json](../assets/ASSET_PROVENANCE.json)（含路徑、`sha256`、`gitBlob`、作者／工具、來源、授權與商用再散布許可）。
 - 嚴禁納入無授權證明或禁止商用／再散布之素材。
 
 ### 4. 發布前智慧財產檢查清單（Pre-Release Gate）
 - [ ] `npm run governance:verify` 通過（CycloneDX 1.6 Schema + `package-lock.json` 一致性 + `ASSET_PROVENANCE.json` 雜湊一致）。
 - [ ] `npm test`、`npm run build` 與 `npm run test:e2e` 全部通過。
-- [ ] [docs/IP_RISK_REGISTER.md](file:///C:/Users/user/Documents/NeuroPulse/docs/IP_RISK_REGISTER.md) 中所有 P0 風險已結案或取得專案負責人書面風險承擔核准。
+- [ ] [docs/IP_RISK_REGISTER.md](../docs/IP_RISK_REGISTER.md) 中所有 P0 風險已結案或取得專案負責人書面風險承擔核准。
 - [ ] 產品內三語免責聲明與第三方授權介面可於離線狀態正常開啟。
