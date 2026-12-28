@@ -3,7 +3,7 @@
 基準：NeuroPulse v2.2 / `b6f43c5d3c8b26c36b8ac6350ac45216aadf1246`；日期：2026-12-06。
 
 > [!IMPORTANT]
-> 目前根目錄 [LICENSE](file:///C:/Users/user/Documents/NeuroPulse/LICENSE) 仍為**授權決策保留聲明**。**未取得專案負責人明確批准前，不得自行選定或套用任何正式開源授權。**
+> 目前根目錄 [LICENSE](../LICENSE) 仍為**授權決策保留聲明**。**未取得專案負責人明確批准前，不得自行選定或套用任何正式開源授權。**
 
 ## 一、候選授權方案比較
 
