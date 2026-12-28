@@ -10,6 +10,6 @@ English: VisioCortex is an educational practice tool, not a validated clinical a
 
 Español: VisioCortex es una herramienta educativa de práctica, no una evaluación clínica validada ni un instrumento de diagnóstico. Las puntuaciones describen únicamente el rendimiento en estas tareas y pueden variar según la práctica, el dispositivo, el entorno y la fatiga. No se afirma beneficio cognitivo general; consulte a un profesional ante dudas de salud y deténgase si siente molestia.
 
-產品整合狀態：**已整合**於 [LegalNoticeModal.tsx](file:///C:/Users/user/Documents/NeuroPulse/src/ui/LegalNoticeModal.tsx) 與 [Layout.tsx](file:///C:/Users/user/Documents/NeuroPulse/src/ui/Layout.tsx)（「關於／使用聲明」／「About / Notice」／「アプリ情報・免責事項」入口），支援繁中／英／日即時切換、深色模式、字型縮放及離線 PWA 查閱（含第三方執行期授權與 Dexie Apache-2.0 `NOTICE`）。
+產品整合狀態：**已整合**於 [LegalNoticeModal.tsx](../src/ui/LegalNoticeModal.tsx) 與 [Layout.tsx](../src/ui/Layout.tsx)（「關於／使用聲明」／「About / Notice」／「アプリ情報・免責事項」入口），支援繁中／英／日即時切換、深色模式、字型縮放及離線 PWA 查閱（含第三方執行期授權與 Dexie Apache-2.0 `NOTICE`）。
 
 本聲明不取代法定義務，也不使第三方權利或未經證實的宣稱合法化。
