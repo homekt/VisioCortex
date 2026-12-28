@@ -2,9 +2,7 @@
 
 # VisioCortex · Cognitive & Visual Trainer PWA (v2.2)
 
-**Live Demos:**
-- GitHub Pages: https://homekt.github.io/VisioCortex/
-- Vercel: https://project-z9f98.vercel.app/
+**Live Demo:** https://homekt.github.io/VisioCortex/
 
 A **Local-First, Zero-Backend** Progressive Web App (PWA) for cognitive and visual training with instant switching across **Traditional Chinese, English, Japanese, and Spanish**. It integrates 13 cognitive practice tasks, an interactive **Auto-Demo** mode in every module, and full offline installability, storing 100% of records and preferences in local IndexedDB.
 
