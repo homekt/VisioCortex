@@ -4,13 +4,13 @@
 
 **Demo en vivo (GitHub Pages):** https://homekt.github.io/VisioCortex/
 
-Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para práctica cognitiva y visual con cambio instantáneo entre **Chino tradicional, Inglés, Japonés y Español**. Integra 12 tareas cognitivas, un modo interactivo de **Auto-Demo** en cada módulo e instalación completa sin conexión, guardando el 100% de registros y preferencias en IndexedDB local.
+Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para práctica cognitiva y visual con cambio instantáneo entre **Chino tradicional, Inglés, Japonés y Español**. Integra 13 tareas cognitivas, un modo interactivo de **Auto-Demo** en cada módulo e instalación completa sin conexión, guardando el 100% de registros y preferencias en IndexedDB local.
 
 ---
 
 ## Características principales y experiencia de uso
 * **Interfaz multilingüe (`繁中 / EN / 日本語 / ES`)**: Cambia de idioma al instante desde la barra superior para toda la navegación, guías científicas, narración de Auto-Demo, estímulos de Stroop y textos integrados de RSVP.
-* **Auto-Demo interactiva en los 12 módulos**: Demostración animada paso a paso con narración en tiempo real, repetición y control con `Esc`, sin escribir datos de prueba en IndexedDB.
+* **Auto-Demo interactiva en los 13 módulos**: Demostración animada paso a paso con narración en tiempo real, repetición y control con `Esc`, sin escribir datos de prueba en IndexedDB.
 * **Pausar, abandonar y volver en cualquier momento**: Todos los módulos admiten `Esc` para pausar (ocultando estímulos y excluyendo el tiempo de pausa), abandono limpio y retorno al panel.
 * **Guías científicas y analítica en 3 pistas**: Principios cognitivos, marcas personales (PB), gráficos separados por teclado/táctil/ratón y exportación/importación idempotente en JSON y CSV.
 * **Modo oscuro y escalado de fuente**: Alternancia Claro/Oscuro (con paletas adaptativas en MOT y Voronoi) y tamaños de fuente Normal / Grande / XL.
@@ -18,7 +18,7 @@ Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para prácti
 
 ---
 
-## 12 módulos de entrenamiento cognitivo
+## 13 módulos de entrenamiento cognitivo
 
 ### Búsqueda espacial y visual
 1. **Tabla de Schulte**: Cuadrículas 3×3 a 9×9 y 5 **variantes geométricas Voronoi** (círculo, hexágono, octágono, rombo y cuadrado orgánico con 16/25/36/49 celdas y el `1` fijado en el centro).
@@ -37,6 +37,9 @@ Una Aplicación Web Progresiva (PWA) **Local-First y Zero-Backend** para prácti
 10. **Bloques de Corsi**: Diseño asimétrico normalizado de 9 bloques con rotación/volteo aleatorio, modo directo e inverso y regla de 2 fallos.
 11. **Presentación Visual Serial Rápida (RSVP)** Lectura secuencial o completa con comprensión de textos y tiempo real de lectura.
 12. **Detección de cambios**: Compara patrones y registra detecciones y falsas alarmas.
+
+### Metacognición y atención
+13. **Reorientación de la atención (Attention Reset)**: Practica volver a la búsqueda del objetivo actual después de una distracción neutra (prototipo W1; no guarda en la base de datos de puntuaciones).
 
 ---
 
