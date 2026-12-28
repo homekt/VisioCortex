@@ -5,3 +5,11 @@ test-results/
 playwright-report/
 .DS_Store
 *.log
+
+# Vercel
+.vercel
+
+# Environment variables
+.env
+.env.*
+!.env.example
