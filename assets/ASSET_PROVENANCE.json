@@ -176,15 +176,15 @@
     },
     {
       "path": "public/icons/training-modules.svg",
-      "gitBlob": "02adcdd96172641eec6f19520c3194ac0dd6dde4",
-      "sha256": "c75e592bd2199577c3f894862d5b410af1e7ccccb7e5d0bf5329b94d8b17bd6c",
-      "sizeBytes": 2052,
+      "gitBlob": "bd3a985958a222fd58420773539fcc34385d2887",
+      "sha256": "ec69d07470a02497fe1bc2b7f30062b0cd12a6b56cfaac942ed3049b41404ada",
+      "sizeBytes": 2454,
       "format": "SVG",
-      "source": "Twelve original training-module interface glyphs authored for VisioCortex",
+      "source": "Thirteen original training-module interface glyphs authored for VisioCortex (including Module 13 Attention Reset brain-and-return icon)",
       "author": "VisioCortex contributors",
       "license": "Apache-2.0 (project license)",
       "commercialRedistribution": "ALLOWED (under Apache-2.0)",
-      "verifiedDate": "2026-12-07"
+      "verifiedDate": "2026-12-28"
     }
   ]
 }

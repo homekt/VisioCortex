@@ -29,4 +29,9 @@
   <symbol id="change-detection" viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="11" rx="2"/><path d="M14 9h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-3m-4-6h5m-2-2v4"/></symbol>
   <symbol id="go-no-go" viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><path d="m6 10 2 2-2 2m9-6h4l2 2v4l-2 2h-4l-2-2v-4zm0 4h4"/></symbol>
   <symbol id="task-switch" viewBox="0 0 24 24"><path d="M3 7h5l8 10h5m-4-4 4 4-4 4M3 17h5l3-4m2-2 3-4h5m-4-4 4 4-4 4"/></symbol>
+  <symbol id="attention-reset" viewBox="0 0 24 24">
+    <path d="M9.5 6a3.5 3.5 0 0 0-3.2 4.9A3.2 3.2 0 0 0 5 13.5a3.2 3.2 0 0 0 2.6 3.1A3 3 0 0 0 12 18.5V6.5a2.5 2.5 0 0 0-2.5-.5Z" />
+    <path d="M12 6.5a2.5 2.5 0 0 1 2.5-.5A3.5 3.5 0 0 1 17.8 9M17.5 14a3.5 3.5 0 0 1-5.5 2.9" />
+    <path d="M15.2 12.2a3.5 3.5 0 0 1 4.6 1.8m.4-2.8-.4 2.8-2.8-.5" />
+  </symbol>
 </svg>

@@ -41,6 +41,9 @@ const RsvpView = lazy(() =>
 );
 
 const CognitivePractice = lazy(() => import('./modules/cognitive-practice/View'));
+const AttentionResetW1 = lazy(() =>
+  import('./modules/attention-reset-w1/W1Prototype').then((m) => ({ default: m.W1Prototype })),
+);
 
 const AppShell: React.FC = () => {
   const { t } = useI18n();
@@ -167,6 +170,12 @@ const AppShell: React.FC = () => {
           <RsvpView
             onPhaseChange={setSessionPhase}
             onSessionSaved={handleSessionSaved}
+            onReturnHome={handleReturnHome}
+          />
+        )}
+        {route === 'attention-reset' && (
+          <AttentionResetW1
+            embedded
             onReturnHome={handleReturnHome}
           />
         )}

@@ -56,8 +56,14 @@ export const EN_MESSAGES: Messages = {
       spatial: 'Spatial & Visual Search',
       speed: 'Speed & Inhibition Control',
       memory: 'Working Memory & Sequence',
+      metacognition: 'Metacognition & Attention',
     },
     modules: {
+      'attention-reset': {
+        label: '13. Attention Reset',
+        shortTag: 'Reset',
+        description: 'Practice returning to the current target after neutral distraction (W1 prototype, no DB writes).',
+      },
       'change-detection': { label: practiceLabels['en']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['en']['change-detection'][1] },
       'go-no-go': { label: practiceLabels['en']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['en']['go-no-go'][1] },
       'task-switch': { label: practiceLabels['en']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['en']['task-switch'][1] },

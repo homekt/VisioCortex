@@ -277,7 +277,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <span className="text-xs font-medium text-[#74777f]">{t.dashboard.studioSubtitle}</span>
         </div>
 
-        {(['spatial', 'speed', 'memory'] as const).map((cat) => {
+        {(['spatial', 'speed', 'memory', 'metacognition'] as const).map((cat) => {
           const domainTitle = t.nav.categories[cat];
           const items = MODULE_NAV_ITEMS.filter((m) => m.category === cat);
           return (

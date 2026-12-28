@@ -56,6 +56,7 @@ export interface Messages {
       readonly spatial: string;
       readonly speed: string;
       readonly memory: string;
+      readonly metacognition: string;
     };
     readonly modules: Record<
       ModuleId,

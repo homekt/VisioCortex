@@ -56,8 +56,14 @@ export const JA_MESSAGES: Messages = {
       spatial: '空間・視覚探索',
       speed: '高速反応・抑制制御',
       memory: 'ワーキングメモリ・系列',
+      metacognition: 'メタ認知・注意の再定位',
     },
     modules: {
+      'attention-reset': {
+        label: '13. 注意の立て直し',
+        shortTag: 'Reset',
+        description: '中性的な妨害の後に現在の目標探索へ戻る練習（W1 原型・DB保存なし）。',
+      },
       'change-detection': { label: practiceLabels['ja']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['ja']['change-detection'][1] },
       'go-no-go': { label: practiceLabels['ja']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['ja']['go-no-go'][1] },
       'task-switch': { label: practiceLabels['ja']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['ja']['task-switch'][1] },

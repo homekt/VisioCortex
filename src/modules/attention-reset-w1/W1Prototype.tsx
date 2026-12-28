@@ -8,6 +8,7 @@ import {
   type ThemeMode,
   type UiFontScale,
 } from '../../core/preferences';
+import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
 import {
   checkWarmupPassed,
   computePostMarkerSummary,
@@ -39,6 +40,7 @@ import { NeutralDistractorSvg, ShapeCellSvg } from './StimulusSvg';
 type RunMode = 'full' | 'compare';
 type ScreenPhase =
   | 'SETUP'
+  | 'DEMO'
   | 'COUNTDOWN'
   | 'BLOCK_INTRO'
   | 'PREP_FIX'
@@ -52,6 +54,43 @@ type ScreenPhase =
   | 'REVIEW'
   | 'SUMMARY'
   | 'ABORTED';
+
+const DEMO_SAMPLE_GRID = [
+  { shape: 1, pattern: 1 },
+  { shape: 2, pattern: 2 },
+  { shape: 0, pattern: 0 }, // target: triangle + hatch
+  { shape: 3, pattern: 1 },
+  { shape: 1, pattern: 2 },
+  { shape: 2, pattern: 0 },
+] as const;
+
+const DEMO_STEPS = [
+  {
+    label: '步驟 1 / 5',
+    caption: '記住目標圖形：「三角形加斜紋」。盤面固定為 2×3 網格。',
+    view: 'legend' as const,
+  },
+  {
+    label: '步驟 2 / 5',
+    caption: '每題開始先注視中央「+」（200–500 ms）。',
+    view: 'fix' as const,
+  },
+  {
+    label: '步驟 3 / 5',
+    caption: '干擾題（D）在首題準備期會出現灰色 6 瓣圖形（300 ms），無需對它作答。',
+    view: 'distractor' as const,
+  },
+  {
+    label: '步驟 4 / 5',
+    caption: '盤面出現後，察覺、允許念頭留著，把注意力帶回目標：此題右上角有目標，按「→ 有目標」。',
+    view: 'grid' as const,
+  },
+  {
+    label: '步驟 5 / 5',
+    caption: '作答後顯示「已收錄」，結束後進入下一題。展示完成，不寫入任何成績紀錄。',
+    view: 'recorded' as const,
+  },
+] as const;
 
 interface CompareSnapshot {
   readonly pace: PaceMode;
@@ -85,7 +124,15 @@ function formatDeltaMs(value: number | null): string {
   return `${sign}${Math.round(value)} ms`;
 }
 
-export const W1Prototype: React.FC = () => {
+export interface W1PrototypeProps {
+  readonly embedded?: boolean;
+  readonly onReturnHome?: () => void;
+}
+
+export const W1Prototype: React.FC<W1PrototypeProps> = ({
+  embedded = false,
+  onReturnHome,
+}) => {
   const [theme, setTheme] = useState<ThemeMode>(() => readInitialThemeMode());
   const [fontScale, setFontScale] = useState<UiFontScale>(() => readInitialFontScale());
   const [runMode, setRunMode] = useState<RunMode>('compare');
@@ -129,6 +176,8 @@ export const W1Prototype: React.FC = () => {
   const [summaryVersion, setSummaryVersion] = useState(0);
   const [qualityLimited, setQualityLimited] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [demoStep, setDemoStep] = useState(0);
+  const [demoFinished, setDemoFinished] = useState(false);
 
   const epochRef = useRef(0);
   const timersRef = useRef<number[]>([]);
@@ -143,12 +192,12 @@ export const W1Prototype: React.FC = () => {
   phaseRef.current = phase;
 
   useEffect(() => {
-    applyThemeMode(theme);
-  }, [theme]);
+    if (!embedded) applyThemeMode(theme);
+  }, [embedded, theme]);
 
   useEffect(() => {
-    applyFontScale(fontScale);
-  }, [fontScale]);
+    if (!embedded) applyFontScale(fontScale);
+  }, [embedded, fontScale]);
 
   const clearAllTimers = useCallback(() => {
     epochRef.current += 1;
@@ -518,15 +567,34 @@ export const W1Prototype: React.FC = () => {
     clearAllTimers();
     nextAfterCountdownRef.current = null;
     setCurrentTrial(null);
+    setDemoFinished(false);
     setPhase('SETUP');
   }, [clearAllTimers]);
+
+  const startDemo = useCallback(() => {
+    clearAllTimers();
+    setDemoStep(0);
+    setDemoFinished(false);
+    setPhase('DEMO');
+    const stepMs = 2400;
+    for (let s = 1; s < DEMO_STEPS.length; s += 1) {
+      schedule(() => {
+        setDemoStep(s);
+        if (s === DEMO_STEPS.length - 1) {
+          setDemoFinished(true);
+        }
+      }, s * stepMs);
+    }
+  }, [clearAllTimers, schedule]);
 
   // Keyboard bindings
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       if (e.code === 'Escape') {
-        if (phaseRef.current === 'PAUSED') {
+        if (phaseRef.current === 'DEMO') {
+          handleStopToSetup();
+        } else if (phaseRef.current === 'PAUSED') {
           handleResume();
         } else if (
           phaseRef.current === 'PREP_FIX' ||
@@ -588,12 +656,13 @@ export const W1Prototype: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-studio-canvas text-[#191c1e] dark:text-[#e2e2e5] flex flex-col">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-20 bg-white/95 dark:bg-[#1a1c1e]/95 backdrop-blur border-b border-[#c4c6cf]/70 px-3 sm:px-6 py-2.5">
+    <div className={embedded ? 'flex flex-col space-y-4' : 'min-h-screen bg-studio-canvas text-[#191c1e] flex flex-col'}>
+      {/* Top Bar (standalone only; embedded mode reuses VisioCortex Layout header) */}
+      {!embedded && (
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#c4c6cf]/70 px-3 sm:px-6 py-2.5">
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 text-xs font-bold whitespace-nowrap">
+            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold whitespace-nowrap">
               W1 原型
             </span>
             <h1 className="text-sm sm:text-base font-bold text-brand-primary truncate">
@@ -604,7 +673,7 @@ export const W1Prototype: React.FC = () => {
             <button
               type="button"
               onClick={() => setTheme((v) => (v === 'light' ? 'dark' : 'light'))}
-              className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] dark:bg-[#2a2d31] text-xs font-semibold"
+              className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] text-xs font-semibold"
               data-testid="w1-theme-toggle"
             >
               {theme === 'light' ? '深色' : '淺色'}
@@ -613,7 +682,7 @@ export const W1Prototype: React.FC = () => {
               aria-label="字型大小"
               value={fontScale}
               onChange={(e) => setFontScale(e.target.value as UiFontScale)}
-              className="min-h-12 px-2.5 rounded-lg bg-[#f2f4f7] dark:bg-[#2a2d31] text-xs font-semibold border border-[#c4c6cf]/60"
+              className="min-h-12 px-2.5 rounded-lg bg-[#f2f4f7] text-xs font-semibold border border-[#c4c6cf]/60"
               data-testid="w1-font-scale"
             >
               <option value="normal">標準字</option>
@@ -622,34 +691,56 @@ export const W1Prototype: React.FC = () => {
             </select>
             <a
               href={window.location.pathname}
-              className="btn-tactile min-h-12 px-3 inline-flex items-center rounded-lg bg-[#f2f4f7] dark:bg-[#2a2d31] text-xs font-semibold"
+              className="btn-tactile min-h-12 px-3 inline-flex items-center rounded-lg bg-[#f2f4f7] text-xs font-semibold"
             >
               回主站
             </a>
           </div>
         </div>
       </header>
+      )}
+      {embedded && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#d5e3ff] text-[#001c3b] text-xs font-bold whitespace-nowrap">
+              W1 原型
+            </span>
+            <h1 className="text-xl sm:text-2xl font-bold text-brand-primary truncate">
+              13. 注意力回穩（模式 B）
+            </h1>
+          </div>
+          {onReturnHome && (
+            <button
+              type="button"
+              onClick={onReturnHome}
+              className="btn-tactile min-h-12 px-4 rounded-xl bg-[#f2f4f7] hover:bg-[#e6e8eb] text-brand-primary text-xs sm:text-sm font-semibold"
+            >
+              返回儀表板
+            </button>
+          )}
+        </div>
+      )}
 
-      <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col justify-center">
+      <main className={embedded ? 'w-full max-w-4xl mx-auto flex flex-col justify-center' : 'flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col justify-center'}>
         {phase === 'SETUP' && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-5">
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-5">
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-[#43655a]">VC-M13-SPEC-001 V1.1 · W1 體驗與雙節奏比較</p>
               <h2 className="text-lg sm:text-xl font-bold text-brand-primary">
                 在 2×3 網格找出「三角形加斜紋」
               </h2>
-              <p className="text-xs sm:text-sm text-[#43474e] dark:text-slate-300">
+              <p className="text-xs sm:text-sm text-[#43474e]">
                 本原型僅存於記憶體，不會寫入 IndexedDB，也不影響既有 12 項模組與歷史紀錄。
               </p>
             </div>
 
-            <div className="flex items-center gap-4 p-3 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/60">
-              <div className="bg-white dark:bg-[#1a1c1e] rounded-lg p-1.5 border border-[#c4c6cf]/60 shrink-0">
+            <div className="flex items-center gap-4 p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
+              <div className="bg-white rounded-lg p-1.5 border border-[#c4c6cf]/60 shrink-0">
                 <ShapeCellSvg cell={TARGET_SAMPLE} size={52} />
               </div>
               <div className="text-xs sm:text-sm space-y-1">
                 <div className="font-bold">目標圖形：三角形 + 斜紋（L1）</div>
-                <div className="text-[#43474e] dark:text-slate-300">
+                <div className="text-[#43474e]">
                   鍵盤：<strong>← 無目標</strong> / <strong>→ 有目標</strong>。觸控或滑鼠直接點兩個大按鈕。
                 </div>
               </div>
@@ -665,12 +756,12 @@ export const W1Prototype: React.FC = () => {
                   data-testid="w1-mode-compare"
                   className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm ${
                     runMode === 'compare'
-                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 dark:bg-[#1e3a5f]/40 font-semibold'
+                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 font-semibold'
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
                   <div>§6.3 雙節奏快速比較（12 題）</div>
-                  <div className="text-xs text-[#43474e] dark:text-slate-300">2D/2N 平衡，約 40 秒，方便交替比較兩種節奏</div>
+                  <div className="text-xs text-[#43474e]">2D/2N 平衡，約 40 秒，方便交替比較兩種節奏</div>
                 </button>
                 <button
                   type="button"
@@ -679,12 +770,12 @@ export const W1Prototype: React.FC = () => {
                   data-testid="w1-mode-full"
                   className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm ${
                     runMode === 'full'
-                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 dark:bg-[#1e3a5f]/40 font-semibold'
+                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 font-semibold'
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
                   <div>完整模式 B（78 題）</div>
-                  <div className="text-xs text-[#43474e] dark:text-slate-300">暖身 6 → B0 24 → 策略教學 → B1 24 → B2 24</div>
+                  <div className="text-xs text-[#43474e]">暖身 6 → B0 24 → 策略教學 → B1 24 → B2 24</div>
                 </button>
               </div>
 
@@ -697,12 +788,12 @@ export const W1Prototype: React.FC = () => {
                   data-testid="w1-pace-fixed"
                   className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm ${
                     pace === 'fixed'
-                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 dark:bg-[#1e3a5f]/40 font-semibold'
+                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 font-semibold'
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
                   <div>fixed 固定窗（正式基準）</div>
-                  <div className="text-xs text-[#43474e] dark:text-slate-300">每題 500 + 2,500 + 300 = 3,300 ms</div>
+                  <div className="text-xs text-[#43474e]">每題 500 + 2,500 + 300 = 3,300 ms</div>
                 </button>
                 <button
                   type="button"
@@ -711,17 +802,17 @@ export const W1Prototype: React.FC = () => {
                   data-testid="w1-pace-paced"
                   className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm ${
                     pace === 'paced'
-                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 dark:bg-[#1e3a5f]/40 font-semibold'
+                      ? 'border-[#1e3a5f] bg-[#d5e3ff]/40 font-semibold'
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
                   <div>paced 提前換題（W1 原型）</div>
-                  <div className="text-xs text-[#43474e] dark:text-slate-300">作答後確認 250 ms 即間隔 300 ms</div>
+                  <div className="text-xs text-[#43474e]">作答後確認 250 ms 即間隔 300 ms</div>
                 </button>
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/60 cursor-pointer text-xs sm:text-sm">
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60 cursor-pointer text-xs sm:text-sm">
               <input
                 type="checkbox"
                 checked={markerEnabled}
@@ -734,18 +825,28 @@ export const W1Prototype: React.FC = () => {
               </span>
             </label>
 
-            <div className="p-3 rounded-xl bg-[#f2f4f7] dark:bg-[#26292e] text-xs text-[#43474e] dark:text-slate-300 leading-relaxed">
+            <div className="p-3 rounded-xl bg-[#f2f4f7] text-xs text-[#43474e] leading-relaxed">
               這項練習不要求控制或消除思想。若感到不舒服，可以隨時停止，回到眼前環境。念頭出現並不是失敗。請勿使用個人困擾或創傷作為刺激。
             </div>
 
-            <button
-              type="button"
-              onClick={handleStart}
-              data-testid="w1-start-btn"
-              className="btn-tactile w-full min-h-12 rounded-xl bg-[#1e3a5f] text-white font-bold text-sm sm:text-base"
-            >
-              開始 W1 原型
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={handleStart}
+                data-testid="w1-start-btn"
+                className="btn-tactile flex-1 min-h-12 rounded-xl bg-[#1e3a5f] text-white font-bold text-sm sm:text-base"
+              >
+                開始 W1 原型
+              </button>
+              <button
+                type="button"
+                onClick={startDemo}
+                data-testid="btn-auto-demo"
+                className="btn-tactile min-h-12 px-5 rounded-xl bg-[#eef7f4] hover:bg-[#dceee8] border border-[#43655a]/40 text-[#002019] font-bold text-sm sm:text-base"
+              >
+                自動展示
+              </button>
+            </div>
 
             {compareSnapshots.length > 0 && (
               <div className="pt-3 border-t border-[#c4c6cf]/60 space-y-2">
@@ -781,22 +882,93 @@ export const W1Prototype: React.FC = () => {
           </div>
         )}
 
+        {phase === 'DEMO' && (() => {
+          const step = DEMO_STEPS[demoStep] ?? DEMO_STEPS[0];
+          return (
+            <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-5 shadow-studio space-y-4">
+              <AutoDemoBanner
+                visible
+                isFinished={demoFinished}
+                stepLabel={step.label}
+                caption={step.caption}
+                onReplay={startDemo}
+                onStop={handleStopToSetup}
+              />
+              <div className="min-h-[200px] sm:min-h-[230px] flex items-center justify-center rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60 p-4">
+                {step.view === 'legend' && (
+                  <div className="flex flex-col items-center gap-2 text-center">
+                    <div className="bg-white rounded-xl p-3 border-2 border-[#1e3a5f]">
+                      <ShapeCellSvg cell={TARGET_SAMPLE} size={64} />
+                    </div>
+                    <span className="text-sm font-bold text-brand-primary">目標：三角形 + 斜紋</span>
+                  </div>
+                )}
+                {step.view === 'fix' && (
+                  <div className="text-4xl font-bold text-[#43474e]">+</div>
+                )}
+                {step.view === 'distractor' && (
+                  <div className="flex flex-col items-center gap-2">
+                    <NeutralDistractorSvg />
+                    <span className="text-xs text-[#43474e]">靜態中性圖形（不需回應）</span>
+                  </div>
+                )}
+                {step.view === 'grid' && (
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full max-w-[300px] sm:max-w-[340px]">
+                    {DEMO_SAMPLE_GRID.map((cell, idx) => {
+                      const isTarget = cell.shape === 0 && cell.pattern === 0;
+                      return (
+                        <div
+                          key={idx}
+                          className={`aspect-square flex items-center justify-center rounded-xl bg-white ${
+                            isTarget
+                              ? 'border-2 border-[#43655a] ring-4 ring-[#c5ebdd]'
+                              : 'border border-[#c4c6cf]/70'
+                          }`}
+                        >
+                          <ShapeCellSvg cell={cell} size={48} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {step.view === 'recorded' && (
+                  <div className="text-base font-bold text-[#43655a]">已收錄</div>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="min-h-12 rounded-xl bg-[#f2f4f7] border border-[#c4c6cf] flex items-center justify-center font-bold text-sm opacity-70">
+                  ← 無目標
+                </div>
+                <div
+                  className={`min-h-12 rounded-xl flex items-center justify-center font-bold text-sm ${
+                    step.view === 'grid'
+                      ? 'bg-[#1e3a5f] text-white ring-4 ring-[#c5ebdd]'
+                      : 'bg-[#1e3a5f] text-white opacity-70'
+                  }`}
+                >
+                  有目標 →
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {phase === 'BLOCK_INTRO' && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
             <h2 className="text-xl font-bold text-brand-primary">{blockTitle(currentBlock)}</h2>
             {notice && (
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200 text-xs sm:text-sm">
+              <div className="p-3 rounded-xl bg-amber-50 text-amber-900 text-xs sm:text-sm">
                 {notice}
               </div>
             )}
-            <p className="text-sm text-[#43474e] dark:text-slate-300">
+            <p className="text-sm text-[#43474e]">
               {currentBlock === 'B0' && '請依圖示判斷目標是否出現。'}
               {currentBlock === 'B1' && '察覺、允許、回到目標。判斷盤面是否有「三角形加斜紋」。'}
               {currentBlock === 'B2' && '維持相同的判斷規則：判斷盤面是否有「三角形加斜紋」。'}
               {currentBlock === 'warmup' && '暖身 6 題（3 有、3 無），需答對 ≥ 5 題且兩類各 ≥ 2 題。'}
               {currentBlock === 'compare' && `W1 節奏比較短段（12 題，${pace} 節奏）。`}
             </p>
-            <div className="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/60">
+            <div className="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
               <ShapeCellSvg cell={TARGET_SAMPLE} size={44} />
               <span className="text-xs font-semibold">目標：三角形 + 斜紋</span>
             </div>
@@ -812,7 +984,7 @@ export const W1Prototype: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStopToSetup}
-                className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] dark:bg-[#2a2d31] font-semibold text-sm"
+                className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] font-semibold text-sm"
               >
                 停止並返回
               </button>
@@ -821,17 +993,17 @@ export const W1Prototype: React.FC = () => {
         )}
 
         {phase === 'TEACHING' && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio space-y-4 text-center">
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio space-y-4 text-center">
             <span className="inline-block px-3 py-1 rounded-full bg-[#c5ebdd] text-[#002019] text-xs font-bold">
               策略教學（不限閱讀時間）
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-brand-primary">
               發現分心時，先讓念頭留著，再看目標圖，回答眼前這一題。
             </h2>
-            <p className="text-xs sm:text-sm text-[#43474e] dark:text-slate-300">
+            <p className="text-xs sm:text-sm text-[#43474e]">
               不需要驅趕或對抗出現的念頭或圖形。確認準備好後，進入 B1 引導練習（24 題）。
             </p>
-            <div className="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/60">
+            <div className="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
               <ShapeCellSvg cell={TARGET_SAMPLE} size={48} />
               <span className="text-xs sm:text-sm font-semibold">目標範例：三角形 + 斜紋</span>
             </div>
@@ -853,7 +1025,7 @@ export const W1Prototype: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStopToSetup}
-                className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] dark:bg-[#2a2d31] font-semibold text-sm"
+                className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] font-semibold text-sm"
               >
                 停止
               </button>
@@ -862,8 +1034,8 @@ export const W1Prototype: React.FC = () => {
         )}
 
         {phase === 'COUNTDOWN' && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-12 shadow-studio text-center space-y-2">
-            <div className="text-sm text-[#43474e] dark:text-slate-300">準備開始</div>
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-12 shadow-studio text-center space-y-2">
+            <div className="text-sm text-[#43474e]">準備開始</div>
             <div className="text-6xl font-bold text-brand-primary tabular-nums">{countdownVal}</div>
           </div>
         )}
@@ -874,7 +1046,7 @@ export const W1Prototype: React.FC = () => {
           phase === 'WAIT_RECORDED' ||
           phase === 'FEEDBACK' ||
           phase === 'ITI') && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-3 sm:p-4 shadow-studio space-y-2.5 sm:space-y-3">
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-3 sm:p-4 shadow-studio space-y-2.5 sm:space-y-3">
             {/* Progress & Controls */}
             <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
               <div className="font-semibold text-brand-primary">
@@ -890,7 +1062,7 @@ export const W1Prototype: React.FC = () => {
                     onClick={handleMarkDistraction}
                     disabled={phase !== 'ACTIVE'}
                     data-testid="w1-mark-btn"
-                    className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] dark:bg-[#2a2d31] disabled:opacity-40 text-xs font-semibold"
+                    className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] disabled:opacity-40 text-xs font-semibold"
                   >
                     剛分心 (M)
                   </button>
@@ -899,7 +1071,7 @@ export const W1Prototype: React.FC = () => {
                   type="button"
                   onClick={handlePause}
                   data-testid="w1-pause-btn"
-                  className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] dark:bg-[#2a2d31] text-xs font-semibold"
+                  className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] text-xs font-semibold"
                 >
                   暫停 (Esc)
                 </button>
@@ -914,7 +1086,7 @@ export const W1Prototype: React.FC = () => {
             </div>
 
             {/* Rule reminder (B2 removes strategy text, retains rule & target) */}
-            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/50">
+            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/50">
               <div className="flex items-center gap-2 text-xs sm:text-sm">
                 <ShapeCellSvg cell={TARGET_SAMPLE} size={28} />
                 <span className="font-semibold">
@@ -923,18 +1095,18 @@ export const W1Prototype: React.FC = () => {
                     : '找「三角形加斜紋」'}
                 </span>
               </div>
-              <div className="text-xs text-[#43474e] dark:text-slate-400 tabular-nums shrink-0">
+              <div className="text-xs text-[#43474e] tabular-nums shrink-0">
                 {pace}
               </div>
             </div>
 
             {/* Stimulus Stage */}
             <div
-              className="min-h-[168px] sm:min-h-[196px] flex items-center justify-center rounded-xl bg-[#f7f9fc] dark:bg-[#16181c] border border-[#c4c6cf]/60 p-2 sm:p-3"
+              className="min-h-[168px] sm:min-h-[196px] flex items-center justify-center rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60 p-2 sm:p-3"
               data-testid="w1-stage"
             >
               {phase === 'PREP_FIX' && (
-                <div className="text-3xl font-bold text-[#43474e] dark:text-slate-300" aria-label="注視點">
+                <div className="text-3xl font-bold text-[#43474e]" aria-label="注視點">
                   +
                 </div>
               )}
@@ -944,7 +1116,7 @@ export const W1Prototype: React.FC = () => {
                   {currentTrial.cells.map((cell, idx) => (
                     <div
                       key={idx}
-                      className="aspect-square flex items-center justify-center rounded-xl bg-white dark:bg-[#202328] border border-[#c4c6cf]/70"
+                      className="aspect-square flex items-center justify-center rounded-xl bg-white border border-[#c4c6cf]/70"
                     >
                       <ShapeCellSvg cell={cell} size={48} />
                     </div>
@@ -982,7 +1154,7 @@ export const W1Prototype: React.FC = () => {
                 onClick={(e) => {
                   handleAnswer('absent', e.detail === 0 ? 'keyboard' : 'mouse');
                 }}
-                className="btn-tactile min-h-14 rounded-xl bg-[#f2f4f7] dark:bg-[#2a2d31] hover:bg-[#e2e5ea] disabled:opacity-45 border border-[#c4c6cf] font-bold text-sm sm:text-base"
+                className="btn-tactile min-h-14 rounded-xl bg-[#f2f4f7] hover:bg-[#e2e5ea] disabled:opacity-45 border border-[#c4c6cf] font-bold text-sm sm:text-base"
               >
                 ← 無目標
               </button>
@@ -1007,9 +1179,9 @@ export const W1Prototype: React.FC = () => {
         )}
 
         {phase === 'PAUSED' && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
             <h2 className="text-xl font-bold text-brand-primary">已暫停</h2>
-            <p className="text-xs sm:text-sm text-[#43474e] dark:text-slate-300">
+            <p className="text-xs sm:text-sm text-[#43474e]">
               刺激已遮蔽並停止計時。本題組將標記為不連續，不納入 D/N 干擾比較。恢復後將倒數 3 秒。
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3">
@@ -1033,9 +1205,9 @@ export const W1Prototype: React.FC = () => {
         )}
 
         {phase === 'ABORTED' && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
             <h2 className="text-lg font-bold text-[#ba1a1a]">本輪已中止</h2>
-            <p className="text-sm text-[#43474e] dark:text-slate-300">{abortReason}</p>
+            <p className="text-sm text-[#43474e]">{abortReason}</p>
             <button
               type="button"
               onClick={handleStopToSetup}
@@ -1047,7 +1219,7 @@ export const W1Prototype: React.FC = () => {
         )}
 
         {phase === 'REVIEW' && (
-          <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-6 shadow-studio space-y-5">
+          <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-6 shadow-studio space-y-5">
             <h2 className="text-lg font-bold text-brand-primary">選填自我回顧（可直接略過）</h2>
             <div className="space-y-2">
               <div className="text-xs sm:text-sm font-semibold">主觀費力度（0–10）</div>
@@ -1105,7 +1277,7 @@ export const W1Prototype: React.FC = () => {
                   setInterference(null);
                   setPhase('SUMMARY');
                 }}
-                className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] dark:bg-[#2a2d31] font-semibold text-sm"
+                className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] font-semibold text-sm"
               >
                 略過
               </button>
@@ -1116,17 +1288,17 @@ export const W1Prototype: React.FC = () => {
         {phase === 'SUMMARY' && (() => {
           const activeSum = runMode === 'compare' ? summaries.compare : summaries.main;
           return (
-            <div className="bg-white dark:bg-[#1e2024] rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-5">
+            <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg sm:text-xl font-bold text-brand-primary">
                     注意力回穩 L1 · {pace} · {activeSum.inputProfile}
                   </h2>
-                  <p className="text-xs text-[#43474e] dark:text-slate-400">
+                  <p className="text-xs text-[#43474e]">
                     種子碼：{seed} · 未寫入資料庫（W1 原型）
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
                   未儲存（原型）
                 </span>
               </div>
@@ -1135,13 +1307,13 @@ export const W1Prototype: React.FC = () => {
               <section className="space-y-2">
                 <h3 className="text-sm font-bold text-brand-primary">1. 任務表現（{runMode === 'compare' ? '比較短段 12 題' : 'B1+B2 共 48 題'}）</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm tabular-nums">
-                  <div className="p-3 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/60">
+                  <div className="p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
                     <div className="opacity-75">正確率</div>
                     <div className="text-lg font-bold">
                       {activeSum.correct} / {activeSum.total} ({formatPct(activeSum.accuracy)})
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/60">
+                  <div className="p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
                     <div className="opacity-75">正確反應中位數</div>
                     <div className="text-lg font-bold">
                       {activeSum.medianRtMs === null
@@ -1149,7 +1321,7 @@ export const W1Prototype: React.FC = () => {
                         : `${formatMs(activeSum.medianRtMs)} (${activeSum.validCorrectRtCount} 題)`}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#f7f9fc] dark:bg-[#26292e] border border-[#c4c6cf]/60">
+                  <div className="p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
                     <div className="opacity-75">其他作答</div>
                     <div className="font-semibold mt-1">
                       合法答錯 {activeSum.errors} · 搶答 {activeSum.early} · 漏答 {activeSum.timeout}
@@ -1157,7 +1329,7 @@ export const W1Prototype: React.FC = () => {
                   </div>
                 </div>
                 {runMode === 'full' && (
-                  <p className="text-xs text-[#43474e] dark:text-slate-400 tabular-nums">
+                  <p className="text-xs text-[#43474e] tabular-nums">
                     B0 基線（另列，不入主分）：{summaries.b0.correct}/{summaries.b0.total} ({formatPct(summaries.b0.accuracy)})，中位 RT {formatMs(summaries.b0.medianRtMs)}
                   </p>
                 )}
@@ -1167,7 +1339,7 @@ export const W1Prototype: React.FC = () => {
               <section className="space-y-2">
                 <h3 className="text-sm font-bold text-brand-primary">2. 圖形出現後的作答變化（D 減 N）</h3>
                 {activeSum.comparisonSuppressedReason !== 'none' && (
-                  <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200 text-xs">
+                  <div className="p-2.5 rounded-lg bg-amber-50 text-amber-900 text-xs">
                     {activeSum.comparisonSuppressedReason === 'mixed_input' && '混合輸入裝置（mixed），依 §9.3 隱藏 D/N 差值。'}
                     {activeSum.comparisonSuppressedReason === 'quality_limited' && '偵測到視窗隱藏／品質受限，依 §9.3 隱藏 D/N 差值。'}
                     {activeSum.comparisonSuppressedReason === 'interrupted_group' && '部分題組曾中斷，已排除受影響題組。'}
@@ -1215,7 +1387,7 @@ export const W1Prototype: React.FC = () => {
                     <p>
                       本輪標記 {summaries.post.markerCount} 次。標記後有 {summaries.post.postN} 題可觀察，其中 {summaries.post.postCorrect} 題答對（{formatPct(summaries.post.postAccuracy)}）。
                     </p>
-                    <p className="text-xs text-[#43474e] dark:text-slate-400">
+                    <p className="text-xs text-[#43474e]">
                       嚴格配對：{summaries.post.pairedN} 對（速度配對 {summaries.post.pairedRTN} 對）。
                       {summaries.post.postMarkedAccuracyDelta === null
                         ? ' 完整配對不足，暫不顯示差異。'

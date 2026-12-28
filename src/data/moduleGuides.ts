@@ -12,7 +12,7 @@ import { MODULE_GUIDES_EN, MODULE_GUIDES_ES, MODULE_GUIDES_JA } from '../i18n/gu
 import { practiceCopy, practiceLabels } from '../modules/cognitive-practice/copy';
 import { isPracticeId, type PracticeId } from '../modules/cognitive-practice/engine';
 
-export type ExistingModuleId = Exclude<ModuleId, PracticeId>;
+export type ExistingModuleId = Exclude<ModuleId, PracticeId | 'attention-reset'>;
 
 export interface ModuleGuide {
   readonly id: ModuleId;
@@ -170,6 +170,35 @@ const practiceDomains = {
 } as const;
 
 export function getModuleGuide(moduleId: ModuleId, locale: Locale = 'zh-TW'): ModuleGuide {
+  if (moduleId === 'attention-reset') {
+    const titles: Record<Locale, string> = {
+      'zh-TW': '13. 注意力回穩（W1 原型）',
+      en: '13. Attention Reset (W1 Prototype)',
+      ja: '13. 注意の立て直し（W1 原型）',
+      es: '13. Reorientación de la atención (Prototipo W1)',
+    };
+    const domains: Record<Locale, string> = {
+      'zh-TW': '後設認知與注意回穩',
+      en: 'Metacognition & Attention',
+      ja: 'メタ認知・注意の再定位',
+      es: 'Metacognición y atención',
+    };
+    const principles: Record<Locale, string> = {
+      'zh-TW': '在中性干擾圖形後練習將注意力帶回目標搜尋（三角形加斜紋）。W1 原型僅存於記憶體，不寫入正式資料庫。',
+      en: 'Practice returning attention to the target search after a neutral distractor. W1 prototype runs in memory only without writing to IndexedDB.',
+      ja: '中性的な妨害刺激の後に目標探索へ注意を戻す練習です。W1 原型はメモリ上のみで動作し、データベースには保存しません。',
+      es: 'Practica volver la atención a la búsqueda del objetivo tras un distractor neutro. El prototipo W1 solo funciona en memoria y no guarda en la BD.',
+    };
+    return {
+      id: moduleId,
+      title: titles[locale],
+      domain: domains[locale],
+      principle: principles[locale],
+      methods: [principles[locale]],
+      metricExplanation: 'accuracy · D−N ΔAcc / ΔRT',
+      higherIsBetter: true,
+    };
+  }
   if (isPracticeId(moduleId)) {
     const [title, principle] = practiceLabels[locale][moduleId];
     const copy = practiceCopy[locale];

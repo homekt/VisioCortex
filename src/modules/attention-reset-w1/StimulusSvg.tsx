@@ -9,7 +9,7 @@ export const NeutralDistractorSvg: React.FC = () => (
     fill="none"
     aria-hidden="true"
     data-testid="m13-neutral-distractor"
-    className="text-slate-500 dark:text-slate-400"
+    className="text-slate-500"
   >
     {[0, 60, 120, 180, 240, 300].map((deg) => (
       <ellipse
@@ -49,7 +49,7 @@ export const ShapeCellSvg: React.FC<{ cell: GridCell; size?: number }> = ({ cell
       viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
-      className="text-[#1e3a5f] dark:text-[#d5e3ff]"
+      className="text-[#1e3a5f]"
     >
       <defs>
         {cell.pattern === 0 && (

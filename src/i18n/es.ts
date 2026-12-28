@@ -55,8 +55,14 @@ export const ES_MESSAGES: Messages = {
       spatial: 'Búsqueda espacial y visual',
       speed: 'Velocidad y control inhibitorio',
       memory: 'Memoria de trabajo y secuencias',
+      metacognition: 'Metacognición y atención',
     },
     modules: {
+      'attention-reset': {
+        label: '13. Reorientación de la atención',
+        shortTag: 'Reset',
+        description: 'Practica volver al objetivo actual tras un estímulo neutro (prototipo W1, sin guardar en BD).',
+      },
       'change-detection': { label: practiceLabels['es']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['es']['change-detection'][1] },
       'go-no-go': { label: practiceLabels['es']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['es']['go-no-go'][1] },
       'task-switch': { label: practiceLabels['es']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['es']['task-switch'][1] },

@@ -9,10 +9,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import { LETTER_SET } from '../core/audio';
 import {
+  applyDarkPalette,
   applyFontScale,
   applyThemeMode,
+  readInitialDarkPalette,
   readInitialFontScale,
   readInitialThemeMode,
+  type DarkPalette,
   type Locale,
   type ThemeMode,
   type UiFontScale,
@@ -30,7 +33,7 @@ export interface ModuleNavItem {
   readonly label: string;
   readonly shortTag: string;
   readonly description: string;
-  readonly category: 'spatial' | 'speed' | 'memory';
+  readonly category: 'spatial' | 'speed' | 'memory' | 'metacognition';
 }
 
 export const MODULE_NAV_ITEMS: readonly ModuleNavItem[] = [
@@ -103,6 +106,13 @@ export const MODULE_NAV_ITEMS: readonly ModuleNavItem[] = [
   },
   { id: 'change-detection', label: practiceLabels['zh-TW']['change-detection'][0], shortTag: 'VCD',
     description: practiceLabels['zh-TW']['change-detection'][1], category: 'memory' },
+  {
+    id: 'attention-reset',
+    label: '13. 注意力回穩（W1 原型）',
+    shortTag: 'Reset',
+    description: '在中性干擾後練習回到當前目標，比較 fixed / paced 雙節奏（原型不存資料庫）。',
+    category: 'metacognition',
+  },
 ];
 
 const FONT_SCALE_OPTIONS: readonly { id: UiFontScale; label: string }[] = [
@@ -116,6 +126,24 @@ const LOCALE_OPTIONS: readonly { id: Locale; label: string }[] = [
   { id: 'en', label: 'EN' },
   { id: 'ja', label: '日本語' },
   { id: 'es', label: 'ES' },
+];
+
+const THEME_MODE_LABELS: Record<Locale, Record<ThemeMode, string>> = {
+  'zh-TW': { light: '日', dark: '夜', eyecare: '護眼' },
+  en: { light: 'Day', dark: 'Night', eyecare: 'Eye' },
+  ja: { light: '昼', dark: '夜', eyecare: '護眼' },
+  es: { light: 'Día', dark: 'Noche', eyecare: 'Vista' },
+};
+
+const DARK_PALETTE_OPTIONS: readonly {
+  id: DarkPalette;
+  swatch: string;
+  labels: Record<Locale, string>;
+}[] = [
+  { id: 'slate', swatch: '#263449', labels: { 'zh-TW': '藍灰', en: 'Slate', ja: '藍灰', es: 'Pizarra' } },
+  { id: 'graphite', swatch: '#2b2f36', labels: { 'zh-TW': '石墨', en: 'Graphite', ja: '黒鉛', es: 'Grafito' } },
+  { id: 'sage', swatch: '#23312e', labels: { 'zh-TW': '松綠', en: 'Sage', ja: '松緑', es: 'Salvia' } },
+  { id: 'warm', swatch: '#2f2a26', labels: { 'zh-TW': '暖棕', en: 'Warm', ja: '暖茶', es: 'Cálido' } },
 ];
 
 export interface LayoutProps {
@@ -172,6 +200,7 @@ export const Layout: React.FC<LayoutProps> = ({
     legalNoticeTrigger.current?.focus();
   }, []);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => readInitialThemeMode());
+  const [darkPalette, setDarkPalette] = useState<DarkPalette>(() => readInitialDarkPalette());
   const [fontScale, setFontScale] = useState<UiFontScale>(() => readInitialFontScale());
 
   const updateSwRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
@@ -187,6 +216,10 @@ export const Layout: React.FC<LayoutProps> = ({
   }, [themeMode]);
 
   useEffect(() => {
+    applyDarkPalette(darkPalette);
+  }, [darkPalette]);
+
+  useEffect(() => {
     applyFontScale(fontScale);
   }, [fontScale]);
 
@@ -199,7 +232,7 @@ export const Layout: React.FC<LayoutProps> = ({
           db.settings.get('uiFontScale'),
         ]);
         if (!active) return;
-        if (savedTheme?.value === 'dark' || savedTheme?.value === 'light') {
+        if (savedTheme?.value === 'dark' || savedTheme?.value === 'light' || savedTheme?.value === 'eyecare') {
           setThemeMode(savedTheme.value);
         }
         if (
@@ -291,11 +324,16 @@ export const Layout: React.FC<LayoutProps> = ({
     }
   }, [pendingUpdate, sessionPhase]);
 
-  const handleToggleTheme = (): void => {
-    const next: ThemeMode = themeMode === 'light' ? 'dark' : 'light';
+  const handleSelectTheme = (next: ThemeMode): void => {
     setThemeMode(next);
     applyThemeMode(next);
     void db.settings.put({ key: 'themeMode', value: next }).catch(() => undefined);
+  };
+
+  const handleSelectDarkPalette = (next: DarkPalette): void => {
+    setDarkPalette(next);
+    applyDarkPalette(next);
+    void db.settings.put({ key: 'darkPalette', value: next }).catch(() => undefined);
   };
 
   const handleChangeFontScale = (next: UiFontScale): void => {
@@ -415,6 +453,7 @@ export const Layout: React.FC<LayoutProps> = ({
               {renderNavGroup(t.nav.categories.spatial, 'spatial')}
               {renderNavGroup(t.nav.categories.speed, 'speed')}
               {renderNavGroup(t.nav.categories.memory, 'memory')}
+              {renderNavGroup(t.nav.categories.metacognition, 'metacognition')}
             </nav>
           </div>
 
@@ -514,28 +553,67 @@ export const Layout: React.FC<LayoutProps> = ({
                   })}
                 </div>
   
-                {/* Dark Mode Toggle */}
-                <button
-                  type="button"
-                  data-testid="btn-theme-toggle"
-                  aria-label={themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}
-                  aria-pressed={themeMode === 'dark'}
-                  onClick={handleToggleTheme}
-                  className="btn-tactile min-h-10 px-3 rounded-xl bg-white hover:bg-[#f2f4f7] border border-[#c4c6cf]/80 text-xs font-semibold text-[#43474e] inline-flex items-center gap-1.5"
+                {/* Theme Mode Switcher: Day / Night / Eye-Care */}
+                <div
+                  role="group"
+                  aria-label="顯示模式"
+                  className="inline-flex items-center rounded-xl bg-white border border-[#c4c6cf]/80 p-0.5 gap-0.5"
                 >
-                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 shrink-0">
-                    {themeMode === 'dark' ? (
-                      <path
-                        fillRule="evenodd"
-                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 2.22a1 1 0 011.415 0l.708.707a1 1 0 01-1.414 1.415l-.708-.708a1 1 0 010-1.414zM17 9a1 1 0 100 2h1a1 1 0 100-2h-1zM4.343 4.343a1 1 0 011.414 0l.707.707A1 1 0 015.05 6.464l-.707-.707a1 1 0 010-1.414zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm8 4a4 4 0 100-8 4 4 0 000 8z"
-                        clipRule="evenodd"
-                      />
-                    ) : (
-                      <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                    )}
-                  </svg>
-                  <span>{themeMode === 'dark' ? t.nav.themeLight : t.nav.themeDark}</span>
-                </button>
+                  {(['light', 'dark', 'eyecare'] as const).map((mode) => {
+                    const active = themeMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        data-testid={mode === 'dark' ? 'btn-theme-toggle' : `btn-theme-${mode}`}
+                        aria-pressed={active}
+                        onClick={() => handleSelectTheme(mode)}
+                        className={`btn-tactile min-h-9 px-2.5 rounded-lg text-xs font-semibold ${
+                          active
+                            ? 'bg-brand-primary text-white'
+                            : 'text-[#43474e] hover:bg-[#f2f4f7]'
+                        }`}
+                      >
+                        {THEME_MODE_LABELS[locale][mode]}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Live Dark Palette Picker (shown in Night mode for comparison) */}
+                {themeMode === 'dark' && (
+                  <div
+                    role="group"
+                    aria-label="夜間配色"
+                    data-testid="dark-palette-picker"
+                    className="inline-flex items-center rounded-xl bg-white border border-[#c4c6cf]/80 p-0.5 gap-0.5"
+                  >
+                    {DARK_PALETTE_OPTIONS.map((opt) => {
+                      const active = darkPalette === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          data-testid={`dark-palette-${opt.id}`}
+                          aria-pressed={active}
+                          onClick={() => handleSelectDarkPalette(opt.id)}
+                          className={`btn-tactile min-h-9 px-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-brand-primary text-white'
+                              : 'text-[#43474e] hover:bg-[#f2f4f7]'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="w-3 h-3 rounded-full border border-white/50 shrink-0"
+                            style={{ backgroundColor: opt.swatch }}
+                          />
+                          <span>{opt.labels[locale]}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
               <div data-testid="toolbar-utilities" className="toolbar-utilities">
                 <button

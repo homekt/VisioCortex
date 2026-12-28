@@ -17,7 +17,8 @@ export type ModuleId =
   | 'sdmt'
   | 'change-detection'
   | 'go-no-go'
-  | 'task-switch';
+  | 'task-switch'
+  | 'attention-reset';
 
 export type InputDevice = 'keyboard' | 'touch' | 'mouse';
 export type SessionInputProfile = InputDevice | 'mixed';

@@ -56,8 +56,14 @@ export const ZH_TW_MESSAGES: Messages = {
       spatial: '空間與視覺搜尋',
       speed: '極速反應與抑制控制',
       memory: '工作記憶與序列',
+      metacognition: '後設認知與注意回穩',
     },
     modules: {
+      'attention-reset': {
+        label: '13. 注意力回穩',
+        shortTag: 'Reset',
+        description: '練習察覺干擾後回到當前目標搜尋（W1 原型，不寫入資料庫）。',
+      },
       'change-detection': { label: practiceLabels['zh-TW']['change-detection'][0], shortTag: 'VCD', description: practiceLabels['zh-TW']['change-detection'][1] },
       'go-no-go': { label: practiceLabels['zh-TW']['go-no-go'][0], shortTag: 'Go / No-Go', description: practiceLabels['zh-TW']['go-no-go'][1] },
       'task-switch': { label: practiceLabels['zh-TW']['task-switch'][0], shortTag: 'Switch', description: practiceLabels['zh-TW']['task-switch'][1] },
