@@ -32,7 +32,7 @@
 
 ## 二、RSVP / ORP 逐項技術比對表與迴避實作狀態
 
-比對標的：**US8903174B2** 核心技術特徵（依據公開說明書與獨立項概念摘要，**非逐字官方權項核對**）對照 VisioCortex 現行實作（[src/modules/rsvp/engine.ts](file:///C:/Users/user/Documents/NeuroPulse/src/modules/rsvp/engine.ts) 與 [src/modules/rsvp/View.tsx](file:///C:/Users/user/Documents/NeuroPulse/src/modules/rsvp/View.tsx)）。
+比對標的：**US8903174B2** 核心技術特徵（依據公開說明書與獨立項概念摘要，**非逐字官方權項核對**）對照 VisioCortex 現行實作（[src/modules/rsvp/engine.ts](../src/modules/rsvp/engine.ts) 與 [src/modules/rsvp/View.tsx](../src/modules/rsvp/View.tsx)）。
 
 > [!NOTE]
 > **已於 2026-12-06 依專案負責人決策完成專利迴避設計（方案 A：標準置中 RSVP）**：已移除 `buildRsvpToken` 之 ORP 偏左計算、`View.tsx` 之固定 ORP 偏移對齊及紅色 ORP 字元標記，改採傳統詞彙整體置中呈現。
