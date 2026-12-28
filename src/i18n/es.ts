@@ -183,7 +183,7 @@ export const ES_MESSAGES: Messages = {
     quickLaunchHint: 'Inicio rápido (con guía científica)',
     quickLaunchBtn: 'Abrir módulo →',
     studioTitle: 'Estudio de entrenamiento cognitivo',
-    studioSubtitle: '3 áreas · 12 tareas cognitivas con guía e historial',
+    studioSubtitle: '3 áreas · 13 tareas cognitivas con guía e historial',
     sessionsBest: (count, pb) => `${count} sesiones · Mejor ${pb}`,
     noRecordYet: 'Sin registros aún',
     launchCardBtn: 'Iniciar práctica y guía',

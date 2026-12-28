@@ -181,7 +181,7 @@ export const JA_MESSAGES: Messages = {
     quickLaunchHint: 'クイック開始（科学原理・手順付き）',
     quickLaunchBtn: 'トレーニングへ →',
     studioTitle: '認知トレーニングスタジオ',
-    studioSubtitle: '3領域 · 12種類の認知課題（解説・履歴付き）',
+    studioSubtitle: '3領域 · 13種類の認知課題（解説・履歴付き）',
     sessionsBest: (count, pb) => `${count} 回 · 最高 ${pb}`,
     noRecordYet: '記録なし',
     launchCardBtn: '開始・解説を見る',

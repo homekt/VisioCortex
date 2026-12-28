@@ -438,6 +438,133 @@ export const EN_MESSAGES: Messages = {
       summaryErrors: 'Errors',
       summaryErrorUnit: (n) => `${n}`,
       summaryInput: 'Input Profile',
-    }
-  }
+      demoRule:
+        'Rule: Look at the center symbol, find its digit (1–9) in the top key, and press it!',
+      demoObserve: (idx) => `Item ${idx}: Inspect the central symbol and scan the top key`,
+      demoLookup: (digit) => `Found in top key — paired with digit "${digit}"`,
+      demoPress: (digit) => `Press digit "${digit}" to submit!`,
+      demoDone:
+        'Demo complete! Real test includes 6 practice items + 90s challenge (keys 1–9 supported).',
+    },
+    dualNBack: {
+      sectionAria: 'Dual N-Back Training',
+      controlTitle: '9. Dual N-Back',
+      nSelectAria: 'N Level',
+      paceAria: 'Stimulus Pace',
+      paceStandard: 'Standard 2500ms',
+      paceCompact: 'Compact 1200ms',
+      paceFast: 'Fast 400ms',
+      statusTrial: 'Trial',
+      statusScored: 'Scored',
+      statusWarmup: 'Warmup',
+      statusProgress: 'Progress',
+      voiceStimulus: (letter) => `Audio stimulus: ${letter}`,
+      demoVoiceStimulus: (letter) => `Demo audio: ${letter}`,
+      idlePrompt: (n) =>
+        `Press KeyA / KeyL whenever grid position or letter matches ${n} step(s) ago`,
+      btnVisual: 'Position Match (KeyA)',
+      btnAudio: 'Audio Match (KeyL)',
+      summaryAccuracy: 'Dual-Channel Accuracy',
+      summaryBreakdown: 'Visual / Audio',
+      summaryNextN: 'Recommended Next N',
+      summaryInput: 'Input Profile',
+      nBackAgoTag: '(N-back)',
+      demoRule: (n) =>
+        `Rule (N=${n}): Track both cell position and spoken letter; press match keys if identical to ${n} step(s) ago!`,
+      demoWarmup: (idx, n, letter) =>
+        `Warmup ${idx}/${n}: Remember cell position & letter "${letter}" (building baseline)`,
+      demoCompare: (idx, letter, n, refIdx) =>
+        `Step ${idx} (Letter "${letter}"): Comparing with ${n} step(s) ago (Step #${refIdx})...`,
+      demoDualMatch: (letter, refIdx) =>
+        `Both position and letter "${letter}" match Step #${refIdx} → Dual Match (KeyA + KeyL)!`,
+      demoVisualMatch: (refIdx) =>
+        `Position matches Step #${refIdx}, letter differs → Press "Position Match (KeyA)"!`,
+      demoAudioMatch: (letter, refIdx) =>
+        `Letter "${letter}" matches Step #${refIdx}, position differs → Press "Audio Match (KeyL)"!`,
+      demoNoMatch: (refIdx) =>
+        `Neither position nor letter matches Step #${refIdx} → Do not press any key`,
+      demoDone:
+        'Demo complete! Real sessions run warmup + 20 balanced scored trials and auto-adjust N.',
+    },
+    corsi: {
+      sectionAria: 'Corsi Block-Tapping Test',
+      controlTitle: '10. Corsi Block',
+      badgeForward: 'Forward Span',
+      badgeBackward: 'Backward Span',
+      directionAria: 'Corsi Direction',
+      optionForward: 'Forward',
+      optionBackward: 'Backward',
+      statusLength: 'Length',
+      statusState: 'State',
+      stageShowing: 'Watch sequence...',
+      stageInput: (taps, len) => `Tap (${taps}/${len})`,
+      feedbackCorrect: 'Sequence Correct!',
+      feedbackWrong: 'Mismatch',
+      hintForward:
+        'Watch the lit blocks and tap them in the SAME (forward) order. 2 trials per length; 2 consecutive misses end the test.',
+      hintBackward:
+        'Watch the lit blocks and tap them in REVERSE (backward) order. 2 trials per length; 2 consecutive misses end the test.',
+      summarySpan: 'Corsi Span',
+      summarySpanValue: (span) => `${span} blocks`,
+      summaryTotalScore: 'Total Score (Span × Hits)',
+      summaryAccuracy: 'Trial Accuracy',
+      summaryInput: 'Input Profile',
+      demoObserveLabel: (step, total) => `Watch ${step}/${total}`,
+      demoRecallLabel: (step, total) => `Recall ${step}/${total}`,
+      demoObserveIntro: (modeLabel) =>
+        `Phase 1 (Observe): Remember the 3 lit blocks in sequence (${modeLabel})`,
+      demoFlashStep: (step) => `Lighting block #${step}...`,
+      demoRecallForwardIntro:
+        'Phase 2 (Forward Recall): Tap blocks in the same order (1 → 2 → 3)',
+      demoRecallBackwardIntro:
+        'Phase 2 (Backward Recall): Tap blocks in reverse order (3 → 2 → 1)',
+      demoTapForward: (step) => `Forward tap #${step}`,
+      demoTapBackward: (step) => `Backward tap #${step}`,
+      demoDone:
+        'Demo complete! Real test starts at length 3 with 2 trials per length (2-Strike termination).',
+    },
+    rsvp: {
+      sectionAria: 'RSVP Speed Reading',
+      controlTitle: '11. RSVP Reading',
+      startBtn: 'Start Reading',
+      statusProgress: 'Progress',
+      statusQuiz: 'Quiz',
+      statusSpeed: 'Speed',
+      sourceBuiltin: 'Reading library',
+      sourceCustom: 'Paste / Upload Text',
+      speedLabel: (wpm) => `Playback setting: ${wpm} WPM`,
+      passageSelectAria: 'Select reading passage',
+      langTag: {
+        'zh-TW': '繁中',
+        en: 'EN',
+        ja: '日本語',
+        es: 'ES',
+      },
+      customPlaceholder: 'Paste English, Traditional Chinese, or Japanese text...',
+      defaultCustomText:
+        'Paste any English, Japanese, or Traditional Chinese passage here for rapid serial visual reading practice. Custom text mode has no quiz and records accuracy as N/A.',
+      customNotice: 'Custom text has no quiz; summary accuracy will explicitly show "N/A — No Quiz".',
+      quizTitle: 'Comprehension Quiz (3 Questions)',
+      submitQuiz: 'Submit Quiz Answers',
+      runningHint: (idx, total, wpm) => `${idx} / ${total} · ${wpm} WPM · Press Esc to pause`,
+      demoProgress: (idx, total) => `Demo ${idx} / ${total} · Center-aligned`,
+      demoQuizTitle: 'Quiz Preview (Question 1)',
+      demoCorrectBadge: '✓ Correct',
+      summarySpeed: 'Playback setting',
+      summaryAccuracy: 'Quiz Accuracy',
+      summaryTokens: 'Token Count',
+      summaryMode: 'Mode',
+      summaryModeQuiz: 'Comprehension quiz',
+      summaryModeCustom: 'Custom Text (No Quiz)',
+      demoIntro: (wpm) =>
+        `Keep your gaze centered while words flash sequentially at ${wpm} WPM (reduces eye saccades)`,
+      demoStepLabelQuiz: 'Quiz Demo',
+      demoQuizCaption:
+        'Built-in passages conclude with 3 comprehension questions to verify retention',
+      demoDoneBuiltin:
+        'Demo complete! Adjust WPM (150–1000) or switch between multilingual passages and custom text.',
+      demoDoneCustom:
+        'Demo complete! Custom text mode has no quiz bank, so accuracy is recorded as N/A.',
+    },
+  },
 };

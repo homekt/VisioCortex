@@ -138,7 +138,7 @@ test('centers the full demo stage on resize and restores the menu after completi
 });
 
 
-test('the wide toolbar shares one row and twelve module cards have meaningful glyphs', async ({ page }) => {
+test('the wide toolbar shares one row and thirteen module cards have meaningful glyphs', async ({ page }) => {
   await page.setViewportSize({ width: 1495, height: 920 });
   await page.goto('/');
   const preferences = page.getByTestId('ui-preferences');
@@ -153,9 +153,9 @@ test('the wide toolbar shares one row and twelve module cards have meaningful gl
 
   const catalog = page.locator('#training-modules');
   const icons = catalog.locator('[data-module-icon]');
-  await expect(icons).toHaveCount(12);
-  await expect(catalog.getByRole('heading', { level: 4 })).toHaveCount(12);
-  const order = Array.from({ length: 12 }, (_, index) => index + 1);
+  await expect(icons).toHaveCount(13);
+  await expect(catalog.getByRole('heading', { level: 4 })).toHaveCount(13);
+  const order = Array.from({ length: 13 }, (_, index) => index + 1);
   const moduleNumbers = (labels: string[]) =>
     labels.flatMap((label) => label.match(/^\s*(\d+)\./)?.[1] ?? []).map(Number);
   expect(moduleNumbers(await catalog.getByRole('heading', { level: 4 }).allTextContents())).toEqual(order);
@@ -164,7 +164,7 @@ test('the wide toolbar shares one row and twelve module cards have meaningful gl
   expect(moduleNumbers(await page.getByLabel('選擇趨勢圖模組').getByRole('option').allTextContents())).toEqual(order);
   expect(await icons.evaluateAll((items) => new Set(
     items.map((item) => item.querySelector('svg')?.innerHTML),
-  ).size)).toBe(12);
+  ).size)).toBe(13);
   await expect.poll(() => icons.evaluateAll((items) => items.every((item) => {
     const glyph = item.querySelector('use');
     return glyph !== null && glyph.getBBox().width > 5;
@@ -209,12 +209,12 @@ test('training cards fill each row without clipping as the browser narrows', asy
 
   // Browser zoom reduces the available CSS viewport without changing the physical display.
   for (const [width, expected] of [
-    [1920, [[3], [5], [4]]],
-    [1536, [[3], [5], [4]]],
-    [1280, [[3], [3, 2], [2, 2]]],
-    [960, [[3], [3, 2], [2, 2]]],
-    [820, [[2, 1], [2, 2, 1], [2, 2]]],
-    [480, [[1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1]]],
+    [1920, [[3], [5], [4], [1]]],
+    [1536, [[3], [5], [4], [1]]],
+    [1280, [[3], [3, 2], [2, 2], [1]]],
+    [960, [[3], [3, 2], [2, 2], [1]]],
+    [820, [[2, 1], [2, 2, 1], [2, 2], [1]]],
+    [480, [[1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1], [1]]],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await expect.poll(async () => (await getRows()).map((group) => group.map((row) => row.count))).toEqual(expected);
