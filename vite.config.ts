@@ -30,12 +30,13 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'prompt',
+        registerType: 'autoUpdate',
         base,
         includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'audio/letters/*.wav'],
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wav}'],
           navigateFallback: `${base}index.html`,
+          navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
         },
         manifest: {
