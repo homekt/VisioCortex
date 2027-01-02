@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "record:demos": "node scripts/record-demos.mjs",
     "sbom:generate": "node scripts/sbom-governance.mjs generate",
     "sbom:verify": "node scripts/sbom-governance.mjs verify",
     "governance:verify": "node scripts/sbom-governance.mjs verify"
