@@ -277,6 +277,17 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
       });
       scheduler.schedule(token, num * 550, () => {
         setDemoCompletedUpTo(num);
+        if (num < steps && shuffleMode !== 'none') {
+          const nextNum = num + 1;
+          if (parsed.mode === 'grid') {
+            setGridNumbers((prev) => shuffleGridBoard(prev, nextNum, shuffleMode));
+          } else {
+            setVoronoiBoard((prev) => ({
+              ...prev,
+              cells: shuffleVoronoiCells(prev.cells, nextNum, shuffleMode),
+            }));
+          }
+        }
         if (num === steps) {
           setDemoTargetNum(null);
           setDemoState('done');
@@ -284,7 +295,7 @@ export const SchulteView: React.FC<SchulteViewProps> = ({
         }
       });
     }
-  }, [ms, totalCount]);
+  }, [ms, parsed.mode, shuffleMode, totalCount]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
