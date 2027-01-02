@@ -70,7 +70,7 @@ export const STROOP_DEMO_TRIALS: readonly StroopStimulus[] = [
   { condition: 'congruent', wordText: '紅', inkColor: 'red' },
 ];
 
-export function getStroopDemoTrials(locale: Locale = 'zh-TW'): StroopStimulus[] {
+export function getStroopDemoTrials(locale: Locale = 'en'): StroopStimulus[] {
   return [
     { condition: 'incongruent', wordText: getStroopColorLabel('red', locale), inkColor: 'blue' },
     { condition: 'incongruent', wordText: getStroopColorLabel('blue', locale), inkColor: 'green' },

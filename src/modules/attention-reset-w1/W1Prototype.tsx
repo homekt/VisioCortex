@@ -9,6 +9,8 @@ import {
   type UiFontScale,
 } from '../../core/preferences';
 import { AutoDemoBanner } from '../../ui/AutoDemoBanner';
+import { useI18n } from '../../i18n/context';
+import { getW1Copy, type W1Copy } from './copy';
 import {
   checkWarmupPassed,
   computePostMarkerSummary,
@@ -64,33 +66,7 @@ const DEMO_SAMPLE_GRID = [
   { shape: 2, pattern: 0 },
 ] as const;
 
-const DEMO_STEPS = [
-  {
-    label: '步驟 1 / 5',
-    caption: '記住目標圖形：「三角形加斜紋」。盤面固定為 2×3 網格。',
-    view: 'legend' as const,
-  },
-  {
-    label: '步驟 2 / 5',
-    caption: '每題開始先注視中央「+」（200–500 ms）。',
-    view: 'fix' as const,
-  },
-  {
-    label: '步驟 3 / 5',
-    caption: '干擾題（D）在首題準備期會出現灰色 6 瓣圖形（300 ms），無需對它作答。',
-    view: 'distractor' as const,
-  },
-  {
-    label: '步驟 4 / 5',
-    caption: '盤面出現後，察覺、允許念頭留著，把注意力帶回目標：此題右上角有目標，按「→ 有目標」。',
-    view: 'grid' as const,
-  },
-  {
-    label: '步驟 5 / 5',
-    caption: '作答後顯示「已收錄」，結束後進入下一題。展示完成，不寫入任何成績紀錄。',
-    view: 'recorded' as const,
-  },
-] as const;
+const DEMO_STEP_COUNT = 5;
 
 interface CompareSnapshot {
   readonly pace: PaceMode;
@@ -112,14 +88,14 @@ function formatMs(value: number | null): string {
   return `${Math.round(value)} ms`;
 }
 
-function formatDeltaPct(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return '樣本不足 / 無法比較';
+function formatDeltaPct(value: number | null, copy: W1Copy): string {
+  if (value === null || !Number.isFinite(value)) return copy.insufficientCompare;
   const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toFixed(1)} 點`;
+  return copy.deltaPoints(`${sign}${value.toFixed(1)}`);
 }
 
-function formatDeltaMs(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return '樣本不足';
+function formatDeltaMs(value: number | null, copy: W1Copy): string {
+  if (value === null || !Number.isFinite(value)) return copy.insufficient;
   const sign = value > 0 ? '+' : '';
   return `${sign}${Math.round(value)} ms`;
 }
@@ -133,6 +109,8 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
   embedded = false,
   onReturnHome,
 }) => {
+  const { locale } = useI18n();
+  const copy = useMemo(() => getW1Copy(locale), [locale]);
   const [theme, setTheme] = useState<ThemeMode>(() => readInitialThemeMode());
   const [fontScale, setFontScale] = useState<UiFontScale>(() => readInitialFontScale());
   const [runMode, setRunMode] = useState<RunMode>('compare');
@@ -288,13 +266,13 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
           setWarmupAttempt(nextAttempt);
           resultsByBlockRef.current.warmup = [];
           const retrySpecs = generateBlockSpecs(seed, 'warmup', nextAttempt);
-          setNotice(`暖身未達標（${check.totalCorrect}/6，有目標對 ${check.presentCorrect}/3、無目標對 ${check.absentCorrect}/3）。請再試一次（第 2/2 次）。`);
+          setNotice(copy.warmupRetry(check.totalCorrect, check.presentCorrect, check.absentCorrect));
           setQueue(retrySpecs);
           setCursor(0);
           setPhase('BLOCK_INTRO');
           return;
         }
-        setAbortReason('暖身兩次未達 5/6 且各類至少 2 題，依 §6.1 返回準備頁（不保存任何紀錄）。');
+        setAbortReason(copy.warmupAbort);
         setPhase('ABORTED');
         return;
       }
@@ -349,7 +327,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
           if (spec.block === 'warmup') {
             setLastFeedback({
               correct: false,
-              text: `逾時（正確答案：${spec.expectedResponse === 'present' ? '有目標' : '無目標'}）`,
+              text: copy.timeoutFeedback(spec.expectedResponse === 'present'),
             });
             setPhase('FEEDBACK');
             schedule(() => {
@@ -452,10 +430,10 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
       if (currentTrial.block === 'warmup') {
         const msg =
           ev.outcome === 'early'
-            ? '過快搶答（< 150 ms），視為無效。'
+            ? copy.earlyFeedback
             : ev.isCorrect
-              ? `正確！${currentTrial.expectedResponse === 'present' ? '盤面中有「三角形加斜紋」。' : '盤面中沒有「三角形加斜紋」。'}`
-              : `答錯了。${currentTrial.expectedResponse === 'present' ? '有一個「三角形加斜紋」。' : '沒有同時符合三角形與斜紋的圖形。'}`;
+              ? copy.correctFeedback(currentTrial.expectedResponse === 'present')
+              : copy.wrongFeedback(currentTrial.expectedResponse === 'present');
         setLastFeedback({ correct: ev.isCorrect, text: msg });
         setPhase('FEEDBACK');
         schedule(() => {
@@ -531,7 +509,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
       const nextRep = replacementsRef.current[currentBlock] + 1;
       replacementsRef.current[currentBlock] = nextRep;
       if (nextRep > MAX_REPLACEMENTS_PER_BLOCK) {
-        setAbortReason('同一區塊已達換題上限（3 次），依 §6.2 終止本輪且不保存紀錄。');
+        setAbortReason(copy.replacementAbort);
         setPhase('ABORTED');
         return;
       }
@@ -577,10 +555,10 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
     setDemoFinished(false);
     setPhase('DEMO');
     const stepMs = 2400;
-    for (let s = 1; s < DEMO_STEPS.length; s += 1) {
+    for (let s = 1; s < DEMO_STEP_COUNT; s += 1) {
       schedule(() => {
         setDemoStep(s);
-        if (s === DEMO_STEPS.length - 1) {
+        if (s === DEMO_STEP_COUNT - 1) {
           setDemoFinished(true);
         }
       }, s * stepMs);
@@ -640,20 +618,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
     return { b0, main, compare, post };
   }, [markerEnabled, qualityLimited, runMode, summaryVersion]);
 
-  const blockTitle = (b: BlockKey) => {
-    switch (b) {
-      case 'warmup':
-        return '暖身練習（6 題）';
-      case 'B0':
-        return 'B0 基線（24 題）';
-      case 'B1':
-        return 'B1 引導（24 題）';
-      case 'B2':
-        return 'B2 維持（24 題）';
-      case 'compare':
-        return `雙節奏比較（12 題 · ${pace === 'fixed' ? 'fixed 固定窗' : 'paced 提前換題'}）`;
-    }
-  };
+  const blockTitle = (b: BlockKey) => copy.blockTitle(b, pace);
 
   return (
     <div className={embedded ? 'flex flex-col space-y-4' : 'min-h-screen bg-studio-canvas text-[#191c1e] flex flex-col'}>
@@ -663,10 +628,10 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold whitespace-nowrap">
-              W1 原型
+              {copy.prototypeBadge}
             </span>
             <h1 className="text-sm sm:text-base font-bold text-brand-primary truncate">
-              注意力回穩（模式 B）· 不寫入正式資料庫
+              {copy.standaloneTitle}
             </h1>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -676,24 +641,24 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
               className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] text-xs font-semibold"
               data-testid="w1-theme-toggle"
             >
-              {theme === 'light' ? '深色' : '淺色'}
+              {theme === 'light' ? copy.themeDark : copy.themeLight}
             </button>
             <select
-              aria-label="字型大小"
+              aria-label={copy.fontSizeAria}
               value={fontScale}
               onChange={(e) => setFontScale(e.target.value as UiFontScale)}
               className="min-h-12 px-2.5 rounded-lg bg-[#f2f4f7] text-xs font-semibold border border-[#c4c6cf]/60"
               data-testid="w1-font-scale"
             >
-              <option value="normal">標準字</option>
-              <option value="large">放大字</option>
-              <option value="xlarge">特大字</option>
+              <option value="normal">{copy.fontNormal}</option>
+              <option value="large">{copy.fontLarge}</option>
+              <option value="xlarge">{copy.fontXLarge}</option>
             </select>
             <a
               href={window.location.pathname}
               className="btn-tactile min-h-12 px-3 inline-flex items-center rounded-lg bg-[#f2f4f7] text-xs font-semibold"
             >
-              回主站
+              {copy.returnMain}
             </a>
           </div>
         </div>
@@ -703,10 +668,10 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="px-2.5 py-0.5 rounded-full bg-[#d5e3ff] text-[#001c3b] text-xs font-bold whitespace-nowrap">
-              W1 原型
+              {copy.prototypeBadge}
             </span>
             <h1 className="text-xl sm:text-2xl font-bold text-brand-primary truncate">
-              13. 注意力回穩（模式 B）
+              {copy.embeddedTitle}
             </h1>
           </div>
           {onReturnHome && (
@@ -715,7 +680,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
               onClick={onReturnHome}
               className="btn-tactile min-h-12 px-4 rounded-xl bg-[#f2f4f7] hover:bg-[#e6e8eb] text-brand-primary text-xs sm:text-sm font-semibold"
             >
-              返回儀表板
+              {copy.returnDashboard}
             </button>
           )}
         </div>
@@ -725,12 +690,12 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
         {phase === 'SETUP' && (
           <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-6 shadow-studio space-y-5">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#43655a]">VC-M13-SPEC-001 V1.1 · W1 體驗與雙節奏比較</p>
+              <p className="text-xs font-semibold text-[#43655a]">{copy.setupEyebrow}</p>
               <h2 className="text-lg sm:text-xl font-bold text-brand-primary">
-                在 2×3 網格找出「三角形加斜紋」
+                {copy.setupHeading}
               </h2>
               <p className="text-xs sm:text-sm text-[#43474e]">
-                本原型僅存於記憶體，不會寫入 IndexedDB，也不影響既有 12 項模組與歷史紀錄。
+                {copy.setupSub}
               </p>
             </div>
 
@@ -739,16 +704,16 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 <ShapeCellSvg cell={TARGET_SAMPLE} size={52} />
               </div>
               <div className="text-xs sm:text-sm space-y-1">
-                <div className="font-bold">目標圖形：三角形 + 斜紋（L1）</div>
+                <div className="font-bold">{copy.targetTitle}</div>
                 <div className="text-[#43474e]">
-                  鍵盤：<strong>← 無目標</strong> / <strong>→ 有目標</strong>。觸控或滑鼠直接點兩個大按鈕。
+                  {copy.targetHintPrefix}<strong>{copy.absentKey}</strong> / <strong>{copy.presentKey}</strong>{copy.targetHintSuffix}
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
-                <div className="text-xs font-bold">體驗流程</div>
+                <div className="text-xs font-bold">{copy.flowLabel}</div>
                 <button
                   type="button"
                   onClick={() => setRunMode('compare')}
@@ -760,8 +725,8 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
-                  <div>§6.3 雙節奏快速比較（12 題）</div>
-                  <div className="text-xs text-[#43474e]">2D/2N 平衡，約 40 秒，方便交替比較兩種節奏</div>
+                  <div>{copy.compareModeTitle}</div>
+                  <div className="text-xs text-[#43474e]">{copy.compareModeDesc}</div>
                 </button>
                 <button
                   type="button"
@@ -774,13 +739,13 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
-                  <div>完整模式 B（78 題）</div>
-                  <div className="text-xs text-[#43474e]">暖身 6 → B0 24 → 策略教學 → B1 24 → B2 24</div>
+                  <div>{copy.fullModeTitle}</div>
+                  <div className="text-xs text-[#43474e]">{copy.fullModeDesc}</div>
                 </button>
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs font-bold">作答節奏（W1 比較項）</div>
+                <div className="text-xs font-bold">{copy.paceLabel}</div>
                 <button
                   type="button"
                   onClick={() => setPace('fixed')}
@@ -792,8 +757,8 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
-                  <div>fixed 固定窗（正式基準）</div>
-                  <div className="text-xs text-[#43474e]">每題 500 + 2,500 + 300 = 3,300 ms</div>
+                  <div>{copy.fixedPaceTitle}</div>
+                  <div className="text-xs text-[#43474e]">{copy.fixedPaceDesc}</div>
                 </button>
                 <button
                   type="button"
@@ -806,8 +771,8 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                       : 'border-[#c4c6cf]/70'
                   }`}
                 >
-                  <div>paced 提前換題（W1 原型）</div>
-                  <div className="text-xs text-[#43474e]">作答後確認 250 ms 即間隔 300 ms</div>
+                  <div>{copy.pacedPaceTitle}</div>
+                  <div className="text-xs text-[#43474e]">{copy.pacedPaceDesc}</div>
                 </button>
               </div>
             </div>
@@ -821,12 +786,12 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 className="mt-1 h-4 w-4"
               />
               <span>
-                <strong>開啟選用分心標記（預設關閉）</strong>：作答期間可按 M 鍵或「剛分心」按鈕記錄當下察覺。標記不暫停、不提示計數、不影響主分。
+                <strong>{copy.markerToggleTitle}</strong>{copy.markerToggleDesc}
               </span>
             </label>
 
             <div className="p-3 rounded-xl bg-[#f2f4f7] text-xs text-[#43474e] leading-relaxed">
-              這項練習不要求控制或消除思想。若感到不舒服，可以隨時停止，回到眼前環境。念頭出現並不是失敗。請勿使用個人困擾或創傷作為刺激。
+              {copy.safetyNote}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
@@ -836,7 +801,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 data-testid="w1-start-btn"
                 className="btn-tactile flex-1 min-h-12 rounded-xl bg-[#1e3a5f] text-white font-bold text-sm sm:text-base"
               >
-                開始 W1 原型
+                {copy.startBtn}
               </button>
               <button
                 type="button"
@@ -844,23 +809,23 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 data-testid="btn-auto-demo"
                 className="btn-tactile min-h-12 px-5 rounded-xl bg-[#eef7f4] hover:bg-[#dceee8] border border-[#43655a]/40 text-[#002019] font-bold text-sm sm:text-base"
               >
-                自動展示
+                {copy.autoDemoBtn}
               </button>
             </div>
 
             {compareSnapshots.length > 0 && (
               <div className="pt-3 border-t border-[#c4c6cf]/60 space-y-2">
-                <div className="text-xs font-bold">本工作階段雙節奏比較紀錄（僅記憶體）</div>
+                <div className="text-xs font-bold">{copy.compareHistoryTitle}</div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-[#c4c6cf]/60 text-left">
-                        <th className="py-1.5 pr-2">節奏</th>
-                        <th className="py-1.5 px-2">耗時</th>
-                        <th className="py-1.5 px-2">正確率</th>
-                        <th className="py-1.5 px-2">中位 RT</th>
-                        <th className="py-1.5 px-2">平均等待</th>
-                        <th className="py-1.5 pl-2">搶答/漏答</th>
+                        <th className="py-1.5 pr-2">{copy.tblPace}</th>
+                        <th className="py-1.5 px-2">{copy.tblElapsed}</th>
+                        <th className="py-1.5 px-2">{copy.tblAcc}</th>
+                        <th className="py-1.5 px-2">{copy.tblMedianRt}</th>
+                        <th className="py-1.5 px-2">{copy.tblAvgWait}</th>
+                        <th className="py-1.5 pl-2">{copy.tblEarlyTimeout}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -883,7 +848,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
         )}
 
         {phase === 'DEMO' && (() => {
-          const step = DEMO_STEPS[demoStep] ?? DEMO_STEPS[0];
+          const step = copy.demoSteps[demoStep] ?? copy.demoSteps[0]!;
           return (
             <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-4 sm:p-5 shadow-studio space-y-4">
               <AutoDemoBanner
@@ -900,7 +865,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                     <div className="bg-white rounded-xl p-3 border-2 border-[#1e3a5f]">
                       <ShapeCellSvg cell={TARGET_SAMPLE} size={64} />
                     </div>
-                    <span className="text-sm font-bold text-brand-primary">目標：三角形 + 斜紋</span>
+                    <span className="text-sm font-bold text-brand-primary">{copy.targetLabel}</span>
                   </div>
                 )}
                 {step.view === 'fix' && (
@@ -909,7 +874,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 {step.view === 'distractor' && (
                   <div className="flex flex-col items-center gap-2">
                     <NeutralDistractorSvg />
-                    <span className="text-xs text-[#43474e]">靜態中性圖形（不需回應）</span>
+                    <span className="text-xs text-[#43474e]">{copy.neutralLabel}</span>
                   </div>
                 )}
                 {step.view === 'grid' && (
@@ -932,12 +897,12 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                   </div>
                 )}
                 {step.view === 'recorded' && (
-                  <div className="text-base font-bold text-[#43655a]">已收錄</div>
+                  <div className="text-base font-bold text-[#43655a]">{copy.recordedLabel}</div>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="min-h-12 rounded-xl bg-[#f2f4f7] border border-[#c4c6cf] flex items-center justify-center font-bold text-sm opacity-70">
-                  ← 無目標
+                  {copy.btnAbsent}
                 </div>
                 <div
                   className={`min-h-12 rounded-xl flex items-center justify-center font-bold text-sm ${
@@ -946,7 +911,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                       : 'bg-[#1e3a5f] text-white opacity-70'
                   }`}
                 >
-                  有目標 →
+                  {copy.btnPresent}
                 </div>
               </div>
             </div>
@@ -962,15 +927,11 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
               </div>
             )}
             <p className="text-sm text-[#43474e]">
-              {currentBlock === 'B0' && '請依圖示判斷目標是否出現。'}
-              {currentBlock === 'B1' && '察覺、允許、回到目標。判斷盤面是否有「三角形加斜紋」。'}
-              {currentBlock === 'B2' && '維持相同的判斷規則：判斷盤面是否有「三角形加斜紋」。'}
-              {currentBlock === 'warmup' && '暖身 6 題（3 有、3 無），需答對 ≥ 5 題且兩類各 ≥ 2 題。'}
-              {currentBlock === 'compare' && `W1 節奏比較短段（12 題，${pace} 節奏）。`}
+              {copy.blockIntroDesc(currentBlock, pace)}
             </p>
             <div className="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
               <ShapeCellSvg cell={TARGET_SAMPLE} size={44} />
-              <span className="text-xs font-semibold">目標：三角形 + 斜紋</span>
+              <span className="text-xs font-semibold">{copy.targetLabel}</span>
             </div>
             <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
               <button
@@ -979,14 +940,14 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 data-testid="w1-block-start-btn"
                 className="btn-tactile min-h-12 px-6 rounded-xl bg-[#1e3a5f] text-white font-bold"
               >
-                開始此區塊
+                {copy.startBlockBtn}
               </button>
               <button
                 type="button"
                 onClick={handleStopToSetup}
                 className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] font-semibold text-sm"
               >
-                停止並返回
+                {copy.stopAndReturnBtn}
               </button>
             </div>
           </div>
@@ -995,17 +956,17 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
         {phase === 'TEACHING' && (
           <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio space-y-4 text-center">
             <span className="inline-block px-3 py-1 rounded-full bg-[#c5ebdd] text-[#002019] text-xs font-bold">
-              策略教學（不限閱讀時間）
+              {copy.teachingBadge}
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-brand-primary">
-              發現分心時，先讓念頭留著，再看目標圖，回答眼前這一題。
+              {copy.teachingHeading}
             </h2>
             <p className="text-xs sm:text-sm text-[#43474e]">
-              不需要驅趕或對抗出現的念頭或圖形。確認準備好後，進入 B1 引導練習（24 題）。
+              {copy.teachingDesc}
             </p>
             <div className="inline-flex items-center gap-3 p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
               <ShapeCellSvg cell={TARGET_SAMPLE} size={48} />
-              <span className="text-xs sm:text-sm font-semibold">目標範例：三角形 + 斜紋</span>
+              <span className="text-xs sm:text-sm font-semibold">{copy.teachingTargetSample}</span>
             </div>
             <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
               <button
@@ -1020,14 +981,14 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 data-testid="w1-teaching-confirm"
                 className="btn-tactile min-h-12 px-6 rounded-xl bg-[#1e3a5f] text-white font-bold"
               >
-                我了解了，進入 B1
+                {copy.teachingConfirmBtn}
               </button>
               <button
                 type="button"
                 onClick={handleStopToSetup}
                 className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] font-semibold text-sm"
               >
-                停止
+                {copy.stopBtn}
               </button>
             </div>
           </div>
@@ -1035,7 +996,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
 
         {phase === 'COUNTDOWN' && (
           <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-12 shadow-studio text-center space-y-2">
-            <div className="text-sm text-[#43474e]">準備開始</div>
+            <div className="text-sm text-[#43474e]">{copy.countdownLabel}</div>
             <div className="text-6xl font-bold text-brand-primary tabular-nums">{countdownVal}</div>
           </div>
         )}
@@ -1064,7 +1025,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                     data-testid="w1-mark-btn"
                     className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] disabled:opacity-40 text-xs font-semibold"
                   >
-                    剛分心 (M)
+                    {copy.markDistractionBtn}
                   </button>
                 )}
                 <button
@@ -1073,14 +1034,14 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                   data-testid="w1-pause-btn"
                   className="btn-tactile min-h-12 px-3 rounded-lg bg-[#f2f4f7] text-xs font-semibold"
                 >
-                  暫停 (Esc)
+                  {copy.pauseBtn}
                 </button>
                 <button
                   type="button"
                   onClick={handleStopToSetup}
                   className="btn-tactile min-h-12 px-3 rounded-lg bg-[#ffdad6] text-[#ba1a1a] text-xs font-semibold"
                 >
-                  停止
+                  {copy.stopBtn}
                 </button>
               </div>
             </div>
@@ -1090,9 +1051,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
               <div className="flex items-center gap-2 text-xs sm:text-sm">
                 <ShapeCellSvg cell={TARGET_SAMPLE} size={28} />
                 <span className="font-semibold">
-                  {currentBlock === 'B1'
-                    ? '察覺、允許、回到目標：找「三角形加斜紋」'
-                    : '找「三角形加斜紋」'}
+                  {currentBlock === 'B1' ? copy.ruleGuided : copy.rulePlain}
                 </span>
               </div>
               <div className="text-xs text-[#43474e] tabular-nums shrink-0">
@@ -1106,7 +1065,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
               data-testid="w1-stage"
             >
               {phase === 'PREP_FIX' && (
-                <div className="text-3xl font-bold text-[#43474e]" aria-label="注視點">
+                <div className="text-3xl font-bold text-[#43474e]" aria-label={copy.fixationAria}>
                   +
                 </div>
               )}
@@ -1124,7 +1083,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 </div>
               )}
               {phase === 'WAIT_RECORDED' && (
-                <div className="text-sm font-semibold text-[#43655a]">已收錄</div>
+                <div className="text-sm font-semibold text-[#43655a]">{copy.recordedLabel}</div>
               )}
               {phase === 'ITI' && <div className="h-6" />}
               {phase === 'FEEDBACK' && lastFeedback && (
@@ -1156,7 +1115,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 }}
                 className="btn-tactile min-h-14 rounded-xl bg-[#f2f4f7] hover:bg-[#e2e5ea] disabled:opacity-45 border border-[#c4c6cf] font-bold text-sm sm:text-base"
               >
-                ← 無目標
+                {copy.btnAbsent}
               </button>
               <button
                 type="button"
@@ -1172,7 +1131,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 }}
                 className="btn-tactile min-h-14 rounded-xl bg-[#1e3a5f] hover:bg-[#022448] disabled:opacity-45 text-white font-bold text-sm sm:text-base"
               >
-                有目標 →
+                {copy.btnPresent}
               </button>
             </div>
           </div>
@@ -1180,9 +1139,9 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
 
         {phase === 'PAUSED' && (
           <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
-            <h2 className="text-xl font-bold text-brand-primary">已暫停</h2>
+            <h2 className="text-xl font-bold text-brand-primary">{copy.pausedTitle}</h2>
             <p className="text-xs sm:text-sm text-[#43474e]">
-              刺激已遮蔽並停止計時。本題組將標記為不連續，不納入 D/N 干擾比較。恢復後將倒數 3 秒。
+              {copy.pausedDesc}
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3">
               <button
@@ -1191,14 +1150,14 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 data-testid="w1-resume-btn"
                 className="btn-tactile min-h-12 px-6 rounded-xl bg-[#1e3a5f] text-white font-bold"
               >
-                繼續練習
+                {copy.resumeBtn}
               </button>
               <button
                 type="button"
                 onClick={handleStopToSetup}
                 className="btn-tactile min-h-12 px-5 rounded-xl bg-[#ffdad6] text-[#ba1a1a] font-semibold"
               >
-                放棄本輪
+                {copy.abandonBtn}
               </button>
             </div>
           </div>
@@ -1206,23 +1165,23 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
 
         {phase === 'ABORTED' && (
           <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-6 shadow-studio text-center space-y-4">
-            <h2 className="text-lg font-bold text-[#ba1a1a]">本輪已中止</h2>
+            <h2 className="text-lg font-bold text-[#ba1a1a]">{copy.abortedTitle}</h2>
             <p className="text-sm text-[#43474e]">{abortReason}</p>
             <button
               type="button"
               onClick={handleStopToSetup}
               className="btn-tactile min-h-12 px-6 rounded-xl bg-[#1e3a5f] text-white font-bold"
             >
-              返回準備頁
+              {copy.backToSetupBtn}
             </button>
           </div>
         )}
 
         {phase === 'REVIEW' && (
           <div className="bg-white rounded-2xl border border-[#c4c6cf]/70 p-5 sm:p-6 shadow-studio space-y-5">
-            <h2 className="text-lg font-bold text-brand-primary">選填自我回顧（可直接略過）</h2>
+            <h2 className="text-lg font-bold text-brand-primary">{copy.reviewTitle}</h2>
             <div className="space-y-2">
-              <div className="text-xs sm:text-sm font-semibold">主觀費力度（0–10）</div>
+              <div className="text-xs sm:text-sm font-semibold">{copy.effortLabel}</div>
               <div className="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
                 {Array.from({ length: 11 }, (_, v) => (
                   <button
@@ -1242,7 +1201,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
               </div>
             </div>
             <div className="space-y-2">
-              <div className="text-xs sm:text-sm font-semibold">受干擾程度（0–10）</div>
+              <div className="text-xs sm:text-sm font-semibold">{copy.interferenceLabel}</div>
               <div className="grid grid-cols-6 sm:grid-cols-11 gap-1.5">
                 {Array.from({ length: 11 }, (_, v) => (
                   <button
@@ -1268,7 +1227,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 data-testid="w1-view-summary-btn"
                 className="btn-tactile min-h-12 flex-1 rounded-xl bg-[#1e3a5f] text-white font-bold"
               >
-                查看三層結果
+                {copy.viewSummaryBtn}
               </button>
               <button
                 type="button"
@@ -1279,7 +1238,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                 }}
                 className="btn-tactile min-h-12 px-5 rounded-xl bg-[#f2f4f7] font-semibold text-sm"
               >
-                略過
+                {copy.skipBtn}
               </button>
             </div>
           </div>
@@ -1292,81 +1251,81 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg sm:text-xl font-bold text-brand-primary">
-                    注意力回穩 L1 · {pace} · {activeSum.inputProfile}
+                    {copy.summaryTitle(pace, activeSum.inputProfile)}
                   </h2>
                   <p className="text-xs text-[#43474e]">
-                    種子碼：{seed} · 未寫入資料庫（W1 原型）
+                    {copy.summaryMeta(seed)}
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-                  未儲存（原型）
+                  {copy.unsavedBadge}
                 </span>
               </div>
 
               {/* Layer 1: Task performance */}
               <section className="space-y-2">
-                <h3 className="text-sm font-bold text-brand-primary">1. 任務表現（{runMode === 'compare' ? '比較短段 12 題' : 'B1+B2 共 48 題'}）</h3>
+                <h3 className="text-sm font-bold text-brand-primary">{copy.layer1Title(runMode === 'compare')}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm tabular-nums">
                   <div className="p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
-                    <div className="opacity-75">正確率</div>
+                    <div className="opacity-75">{copy.accuracyLabel}</div>
                     <div className="text-lg font-bold">
                       {activeSum.correct} / {activeSum.total} ({formatPct(activeSum.accuracy)})
                     </div>
                   </div>
                   <div className="p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
-                    <div className="opacity-75">正確反應中位數</div>
+                    <div className="opacity-75">{copy.medianRtLabel}</div>
                     <div className="text-lg font-bold">
                       {activeSum.medianRtMs === null
-                        ? '沒有可計算速度的作答'
-                        : `${formatMs(activeSum.medianRtMs)} (${activeSum.validCorrectRtCount} 題)`}
+                        ? copy.noValidRt
+                        : `${formatMs(activeSum.medianRtMs)} ${copy.rtCountSuffix(activeSum.validCorrectRtCount)}`}
                     </div>
                   </div>
                   <div className="p-3 rounded-xl bg-[#f7f9fc] border border-[#c4c6cf]/60">
-                    <div className="opacity-75">其他作答</div>
+                    <div className="opacity-75">{copy.otherResponsesLabel}</div>
                     <div className="font-semibold mt-1">
-                      合法答錯 {activeSum.errors} · 搶答 {activeSum.early} · 漏答 {activeSum.timeout}
+                      {copy.otherResponsesText(activeSum.errors, activeSum.early, activeSum.timeout)}
                     </div>
                   </div>
                 </div>
                 {runMode === 'full' && (
                   <p className="text-xs text-[#43474e] tabular-nums">
-                    B0 基線（另列，不入主分）：{summaries.b0.correct}/{summaries.b0.total} ({formatPct(summaries.b0.accuracy)})，中位 RT {formatMs(summaries.b0.medianRtMs)}
+                    {copy.b0BaselineNote(summaries.b0.correct, summaries.b0.total, formatPct(summaries.b0.accuracy), formatMs(summaries.b0.medianRtMs))}
                   </p>
                 )}
               </section>
 
               {/* Layer 2: D - N Comparison */}
               <section className="space-y-2">
-                <h3 className="text-sm font-bold text-brand-primary">2. 圖形出現後的作答變化（D 減 N）</h3>
+                <h3 className="text-sm font-bold text-brand-primary">{copy.layer2Title}</h3>
                 {activeSum.comparisonSuppressedReason !== 'none' && (
                   <div className="p-2.5 rounded-lg bg-amber-50 text-amber-900 text-xs">
-                    {activeSum.comparisonSuppressedReason === 'mixed_input' && '混合輸入裝置（mixed），依 §9.3 隱藏 D/N 差值。'}
-                    {activeSum.comparisonSuppressedReason === 'quality_limited' && '偵測到視窗隱藏／品質受限，依 §9.3 隱藏 D/N 差值。'}
-                    {activeSum.comparisonSuppressedReason === 'interrupted_group' && '部分題組曾中斷，已排除受影響題組。'}
+                    {activeSum.comparisonSuppressedReason === 'mixed_input' && copy.suppressedMixed}
+                    {activeSum.comparisonSuppressedReason === 'quality_limited' && copy.suppressedQuality}
+                    {activeSum.comparisonSuppressedReason === 'interrupted_group' && copy.suppressedInterrupted}
                   </div>
                 )}
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs sm:text-sm border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-[#c4c6cf]/70 text-left">
-                        <th className="py-2 pr-2">位置</th>
-                        <th className="py-2 px-2">圖形組 D</th>
-                        <th className="py-2 px-2">對照組 N</th>
-                        <th className="py-2 pl-2">D 減 N</th>
+                        <th className="py-2 pr-2">{copy.tblPosition}</th>
+                        <th className="py-2 px-2">{copy.tblGroupD}</th>
+                        <th className="py-2 px-2">{copy.tblGroupN}</th>
+                        <th className="py-2 pl-2">{copy.tblDelta}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {activeSum.comparisons.map((c) => (
                         <tr key={c.lag} className="border-b border-[#c4c6cf]/40">
-                          <td className="py-2 pr-2 font-semibold">第 {c.lag} 題</td>
+                          <td className="py-2 pr-2 font-semibold">{copy.trialPosition(c.lag)}</td>
                           <td className="py-2 px-2">
-                            {c.dCorrect}/{c.dN}，{formatMs(c.dMedianRtMs)}
+                            {c.dCorrect}/{c.dN}, {formatMs(c.dMedianRtMs)}
                           </td>
                           <td className="py-2 px-2">
-                            {c.nCorrect}/{c.nN}，{formatMs(c.nMedianRtMs)}
+                            {c.nCorrect}/{c.nN}, {formatMs(c.nMedianRtMs)}
                           </td>
                           <td className="py-2 pl-2">
-                            {formatDeltaPct(c.deltaAccPct)}，{formatDeltaMs(c.deltaRtMs)}
+                            {formatDeltaPct(c.deltaAccPct, copy)}, {formatDeltaMs(c.deltaRtMs, copy)}
                           </td>
                         </tr>
                       ))}
@@ -1377,26 +1336,26 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
 
               {/* Layer 3: Self-review & marker */}
               <section className="space-y-1.5 text-xs sm:text-sm">
-                <h3 className="text-sm font-bold text-brand-primary">3. 自我回顧與選用標記</h3>
+                <h3 className="text-sm font-bold text-brand-primary">{copy.layer3Title}</h3>
                 {!summaries.post.markerEnabled ? (
-                  <p>分心標記：本輪未啟用。</p>
+                  <p>{copy.markerDisabled}</p>
                 ) : summaries.post.markerCount === 0 ? (
-                  <p>分心標記：已開啟，本輪未標記（0 次，非無分心）。</p>
+                  <p>{copy.markerZero}</p>
                 ) : (
                   <div className="space-y-1">
                     <p>
-                      本輪標記 {summaries.post.markerCount} 次。標記後有 {summaries.post.postN} 題可觀察，其中 {summaries.post.postCorrect} 題答對（{formatPct(summaries.post.postAccuracy)}）。
+                      {copy.markerSummary(summaries.post.markerCount, summaries.post.postN, summaries.post.postCorrect, formatPct(summaries.post.postAccuracy))}
                     </p>
                     <p className="text-xs text-[#43474e]">
-                      嚴格配對：{summaries.post.pairedN} 對（速度配對 {summaries.post.pairedRTN} 對）。
+                      {copy.markerPaired(summaries.post.pairedN, summaries.post.pairedRTN)}
                       {summaries.post.postMarkedAccuracyDelta === null
-                        ? ' 完整配對不足，暫不顯示差異。'
-                        : ` 正確率差 ${formatDeltaPct(summaries.post.postMarkedAccuracyDelta)}，RT 差 ${formatDeltaMs(summaries.post.postMarkedRTDeltaMs)}。`}
+                        ? copy.markerPairedInsufficient
+                        : copy.markerPairedDelta(formatDeltaPct(summaries.post.postMarkedAccuracyDelta, copy), formatDeltaMs(summaries.post.postMarkedRTDeltaMs, copy))}
                     </p>
                   </div>
                 )}
                 <p>
-                  主觀費力度：{effort === null ? '未填寫' : `${effort}/10`} · 受干擾程度：{interference === null ? '未填寫' : `${interference}/10`}
+                  {copy.selfReviewLine(effort === null ? copy.unrated : `${effort}/10`, interference === null ? copy.unrated : `${interference}/10`)}
                 </p>
               </section>
 
@@ -1410,7 +1369,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                     }}
                     className="btn-tactile min-h-12 flex-1 rounded-xl bg-[#43655a] text-white font-bold"
                   >
-                    切換為 {pace === 'fixed' ? 'paced' : 'fixed'} 節奏再測一次
+                    {copy.switchPaceRetry(pace === 'fixed' ? 'paced' : 'fixed')}
                   </button>
                 )}
                 <button
@@ -1418,7 +1377,7 @@ export const W1Prototype: React.FC<W1PrototypeProps> = ({
                   onClick={handleStopToSetup}
                   className="btn-tactile min-h-12 px-6 rounded-xl bg-[#1e3a5f] text-white font-bold"
                 >
-                  返回準備頁
+                  {copy.backToSetupBtn}
                 </button>
               </div>
             </div>

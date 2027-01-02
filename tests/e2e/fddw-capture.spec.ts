@@ -43,16 +43,16 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       }
 
       const primary = page.locator('#launch-schulte-primary');
-      const dashboardTitle = page.getByRole('heading', { name: '個人認知儀表板' });
+      const dashboardTitle = page.getByRole('heading', { name: 'Personal Cognitive Dashboard' });
       await expect(dashboardTitle).toBeVisible();
       // Baseline and candidate use the same no-record or seeded-record setup.
       if (await primary.count()) {
         if (withRecord) await expect(page.getByTestId('latest-session')).toBeVisible();
-        else await expect(page.getByText('尚無訓練紀錄', { exact: true })).toBeVisible();
+        else await expect(page.getByText('No training records yet', { exact: true })).toBeVisible();
       }
       await page.screenshot({ path: info.outputPath('home.png') });
       if (await primary.count()) await primary.click();
-      else await page.getByRole('button', { name: '前往訓練 →' }).click();
+      else await page.getByRole('button', { name: 'Start Training & Guide' }).click();
       await expect(page.getByTestId('schulte-start')).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: info.outputPath('schulte.png') });

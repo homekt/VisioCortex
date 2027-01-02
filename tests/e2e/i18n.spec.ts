@@ -21,9 +21,9 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
 
     await page.goto('/');
 
-    // 1. Default zh-TW
-    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
-    await expect(page.getByRole('heading', { name: '個人認知儀表板' })).toBeVisible();
+    // 1. Default English
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { name: 'Personal Cognitive Dashboard' })).toBeVisible();
 
     // Wait for SW precache ready so offline-badge is in its emerald state, then test Dark Mode contrast
     await expect(
@@ -59,8 +59,7 @@ test.describe('Multilingual Support (zh-TW / en / ja)', () => {
     // Toggle back to light mode
     await page.getByTestId('btn-theme-toggle').click();
 
-    // 2. Switch to English
-    await page.getByTestId('lang-en').click();
+    // 2. Verify English Stroop Auto-Demo and mobile overflow
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'Personal Cognitive Dashboard' })).toBeVisible();
 

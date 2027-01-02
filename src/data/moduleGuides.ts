@@ -169,7 +169,7 @@ const practiceDomains = {
   es: ['Memoria visual', 'Control cognitivo'],
 } as const;
 
-export function getModuleGuide(moduleId: ModuleId, locale: Locale = 'zh-TW'): ModuleGuide {
+export function getModuleGuide(moduleId: ModuleId, locale: Locale = 'en'): ModuleGuide {
   if (moduleId === 'attention-reset') {
     const titles: Record<Locale, string> = {
       'zh-TW': '13. 注意力回穩（W1 原型）',
@@ -221,7 +221,7 @@ export function getModuleGuide(moduleId: ModuleId, locale: Locale = 'zh-TW'): Mo
 
 export function formatSessionMetric(
   s: Pick<SessionRecord, 'moduleId' | 'primaryMetricValue'> & Partial<Pick<SessionRecord, 'primaryMetricName' | 'accuracy'>>,
-  locale: Locale = 'zh-TW',
+  locale: Locale = 'en',
 ): string {
   if (Number.isNaN(s.primaryMetricValue)) {
     return locale === 'en'

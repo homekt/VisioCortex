@@ -40,9 +40,9 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
         },
         manifest: {
-          name: '視覺與大腦認知訓練工具',
-          short_name: '認知訓練',
-          description: '離線優先、零後端伺服器之九合一視覺與大腦認知訓練 PWA',
+          name: 'VisioCortex · Cognitive & Visual Trainer',
+          short_name: 'VisioCortex',
+          description: 'Offline-first, zero-backend 13-module visual and cognitive training PWA',
           start_url: base,
           scope: base,
           display: 'standalone',

@@ -39,7 +39,7 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
 
     await offlinePage.goto('/');
     await expect(
-      offlinePage.getByRole('heading', { name: '個人認知儀表板' }),
+      offlinePage.getByRole('heading', { name: 'Personal Cognitive Dashboard' }),
     ).toBeVisible();
 
     // 1. Run Schulte 3x3 completely offline and verify guide + history UI
@@ -57,7 +57,7 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
     }
     await expect(offlinePage.getByTestId('schulte-summary')).toBeVisible({ timeout: 10_000 });
     await expect(offlinePage.getByTestId('session-saved-badge')).toBeVisible();
-    await expect(offlinePage.getByTestId('module-history-card')).toContainText('共 1 筆紀錄');
+    await expect(offlinePage.getByTestId('module-history-card')).toContainText('1 records');
 
     // 2. Run Dual N-Back (N=1, fast 400ms pace) completely offline
     await offlinePage.getByTestId('nav-dual-n-back').click();
@@ -137,7 +137,7 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
     await page.getByTestId('schulte-start').click();
     await expect(page.getByTestId('schulte-cell-1')).toBeEnabled();
     await page.getByTestId('btn-return-home').click();
-    await expect(page.getByRole('heading', { name: '個人認知儀表板' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Personal Cognitive Dashboard' })).toBeVisible();
 
     const sessionCount = await page.evaluate(async () => {
       return new Promise<number>((resolve, reject) => {
@@ -204,7 +204,7 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
     // Return to dashboard and check zero overflow at Mobile 390x844 even with XLarge font
     await page.getByTestId('btn-return-home').click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole('heading', { name: '個人認知儀表板' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Personal Cognitive Dashboard' })).toBeVisible();
     const mobileOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
@@ -221,7 +221,7 @@ test.describe('Cognitive Trainer PWA Offline & Responsive E2E', () => {
     ]) {
       await page.setViewportSize(vp);
       await page.goto('/');
-      await expect(page.getByRole('heading', { name: '個人認知儀表板' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Personal Cognitive Dashboard' })).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth,
       );

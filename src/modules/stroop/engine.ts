@@ -22,7 +22,7 @@ export const STROOP_COLOR_LABELS: Record<Locale, Record<StroopColor, string>> = 
   es: { red: 'ROJO', green: 'VERDE', blue: 'AZUL', yellow: 'AMARILLO' },
 };
 
-export function getStroopColorLabel(color: StroopColor, locale: Locale = 'zh-TW'): string {
+export function getStroopColorLabel(color: StroopColor, locale: Locale = 'en'): string {
   return STROOP_COLOR_LABELS[locale][color];
 }
 
@@ -46,7 +46,7 @@ export interface StroopStimulus {
 
 export function generateStroopTrials(
   rng: () => number = Math.random,
-  locale: Locale = 'zh-TW',
+  locale: Locale = 'en',
 ): StroopStimulus[] {
   const list: StroopStimulus[] = [];
   const labels = STROOP_COLOR_LABELS[locale];

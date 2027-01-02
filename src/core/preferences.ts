@@ -96,13 +96,13 @@ export function applyFontScale(scale: UiFontScale): void {
 }
 
 export function readInitialLocale(): Locale {
-  if (typeof window === 'undefined') return 'zh-TW';
+  if (typeof window === 'undefined') return 'en';
   try {
     const val = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (val === 'en' || val === 'ja' || val === 'es') return val;
-    return 'zh-TW';
+    if (val === 'zh-TW' || val === 'en' || val === 'ja' || val === 'es') return val;
+    return 'en';
   } catch {
-    return 'zh-TW';
+    return 'en';
   }
 }
 

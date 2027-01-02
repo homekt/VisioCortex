@@ -122,8 +122,8 @@ const FONT_SCALE_OPTIONS: readonly { id: UiFontScale; label: string }[] = [
 ];
 
 const LOCALE_OPTIONS: readonly { id: Locale; label: string }[] = [
-  { id: 'zh-TW', label: '繁中' },
   { id: 'en', label: 'EN' },
+  { id: 'zh-TW', label: '繁中' },
   { id: 'ja', label: '日本語' },
   { id: 'es', label: 'ES' },
 ];

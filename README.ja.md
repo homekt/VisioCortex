@@ -1,4 +1,4 @@
-[繁體中文](./README.md) | [English](./README.en.md) | [日本語](./README.ja.md) | [Español](./README.es.md)
+[English](./README.md) | [繁體中文](./README.zh-TW.md) | [日本語](./README.ja.md) | [Español](./README.es.md)
 
 # VisioCortex · 視覺・脳認知トレーニング PWA（v2.2）
 

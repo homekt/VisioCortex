@@ -15,8 +15,8 @@ import type { Messages } from './types';
 import { ZH_TW_MESSAGES } from './zhTW';
 
 export const MESSAGES_BY_LOCALE: Record<Locale, Messages> = {
-  'zh-TW': ZH_TW_MESSAGES,
   en: EN_MESSAGES,
+  'zh-TW': ZH_TW_MESSAGES,
   ja: JA_MESSAGES,
   es: ES_MESSAGES,
 };
@@ -28,9 +28,9 @@ export interface I18nContextValue {
 }
 
 const I18nContext = createContext<I18nContextValue>({
-  locale: 'zh-TW',
+  locale: 'en',
   setLocale: () => undefined,
-  t: ZH_TW_MESSAGES,
+  t: EN_MESSAGES,
 });
 
 export const I18nProvider: React.FC<{ readonly children: React.ReactNode }> = ({ children }) => {

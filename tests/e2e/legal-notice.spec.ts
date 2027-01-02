@@ -7,11 +7,11 @@ test.describe('Legal Notice & Third-Party Licenses Modal', () => {
   }) => {
     await page.goto('/');
 
-    // Open modal in default zh-TW
+    // Open modal in default English
     await page.getByTestId('btn-about-notice').click();
     const modal = page.getByTestId('legal-notice-modal');
     await expect(modal).toBeVisible();
-    await expect(modal).toContainText('並非醫療診斷工具');
+    await expect(modal).toContainText('not a validated clinical assessment');
 
     // Switch to Third-Party Licenses tab
     await page.getByTestId('tab-legal-licenses').click();
@@ -28,10 +28,10 @@ test.describe('Legal Notice & Third-Party Licenses Modal', () => {
       page.locator('[data-testid="offline-badge"][data-offline-ready="true"]'),
     ).toBeVisible({ timeout: 30_000 });
 
-    // Switch to English and verify
-    await page.getByTestId('lang-en').click();
+    // Switch to Traditional Chinese and verify
+    await page.getByTestId('lang-zh-TW').click();
     await page.getByTestId('btn-about-notice').click();
-    await expect(modal).toContainText('not a validated clinical assessment');
+    await expect(modal).toContainText('並非醫療診斷工具');
     await page.getByTestId('btn-close-legal-modal').click();
 
     // Switch to Japanese and verify offline
